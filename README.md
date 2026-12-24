@@ -4,9 +4,8 @@ Internal compiler/runtime service using Express 5, TypeScript and ES modules.
 
 ## Current increment
 
-Only the service bootstrap and health endpoint are implemented. This increment
-requires no database, runtime token or model credentials. Internal authentication,
-validate/execute endpoints and graph validation belong to subsequent PRs.
+Health and local internal endpoint stubs are implemented. Validation and
+execution remain explicit 501 stubs. No database, internal token or model credentials are needed.
 
 ## Setup
 
@@ -15,15 +14,18 @@ Express, TypeScript and tsx versions match the API repository.
 
 ```powershell
 npm.cmd ci
+Copy-Item .env.example .env
 npm.cmd run dev
 ```
 
 The default port is 3001, separate from the API's default port 3000. To override it
-in PowerShell, set `$env:PORT = "3002"` before starting the service. This increment
-reads PORT from the process environment; it does not load a .env file.
+in PowerShell, set `$env:PORT = "3002"` before starting the service. The service
+loads .env; existing process environment variables take precedence. It binds only
+to 127.0.0.1 while authentication is deferred (TODO C01-AUTH). The original C01
+acceptance criteria for missing/incorrect tokens returning 401 remain pending.
 
 ```http
-GET http://localhost:3001/health
+GET http://127.0.0.1:3001/health
 ```
 
 Expected response: HTTP 200 with `{"status":"ok"}`.
