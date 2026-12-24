@@ -43,4 +43,31 @@ after the test. Verify /health again after starting the compiled application.
 
 `src/app.ts` constructs the application without listening; `src/server.ts` opens
 the configured port. Source files use camelCase names and local imports use .js.
-Lint, format, Git hooks and CI setup are the next dedicated increment.
+
+## Quality checks
+
+After cloning or pulling dependency changes, run `npm.cmd ci`. Its prepare script
+installs Husky hooks. Run the same checks locally as CI before committing:
+
+```powershell
+npm.cmd run check
+```
+
+This runs ESLint, Prettier check, TypeScript checking, Vitest and the production
+build. GitHub Actions runs it on Windows and Linux with Node from `.nvmrc` for
+pull requests targeting main and pushes to main. CI also checks PR commit messages.
+No database, tokens or other secrets are needed.
+
+The pre-commit hook runs ESLint and Prettier on staged files. The commit-msg hook
+requires Conventional Commits, for example `chore(tooling): align quality checks`.
+If a hook changes files, review the changes and stage the intended result again.
+
+Use `npm.cmd run lint:fix` or `npm.cmd run format` for intentional fixes; review the
+diff and keep unrelated files out of the commit. ESLint, Prettier and hook tool
+versions match the API lockfile. Git enforces LF through `.gitattributes` so Windows
+and CI use consistent line endings. Generated output and the dependency lockfile
+are excluded from formatting.
+
+CI disables local Git hooks with `HUSKY=0` and runs checks explicitly. Repository
+branch protection is not configured by this workflow; maintainers can require
+these checks before merging.
