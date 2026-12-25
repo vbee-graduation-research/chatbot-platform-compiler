@@ -16,7 +16,8 @@ export interface ValidationIssue {
     | 'INVALID_LITERAL_TYPE'
     | 'BINDING_TYPE_MISMATCH'
     | 'UNSUPPORTED_BINDING_PATH'
-    | 'UNSUPPORTED_BINDING_TYPE';
+    | 'UNSUPPORTED_BINDING_TYPE'
+    | 'FORBIDDEN_CONFIG_KEY';
   nodeId?: string;
   edgeId?: string;
   // JSON Pointer relative to the graph; an empty string identifies the root.
@@ -30,5 +31,5 @@ export type ValidationResult =
   | { status: 'invalid'; issues: ValidationIssue[] }
   | {
       status: 'incomplete';
-      pending: Array<'policy' | 'timeout'>;
+      pending: Array<'timeout'>;
     };
