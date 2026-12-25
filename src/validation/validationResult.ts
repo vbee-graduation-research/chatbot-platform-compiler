@@ -18,7 +18,8 @@ export interface ValidationIssue {
     | 'BINDING_TYPE_MISMATCH'
     | 'UNSUPPORTED_BINDING_PATH'
     | 'UNSUPPORTED_BINDING_TYPE'
-    | 'FORBIDDEN_CONFIG_KEY';
+    | 'FORBIDDEN_CONFIG_KEY'
+    | 'UNKNOWN_MODEL';
   node_id?: string;
   edge_id?: string;
   // Dot-separated location inside the node; config fields omit the config prefix.
