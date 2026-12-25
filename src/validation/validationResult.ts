@@ -13,7 +13,8 @@ export interface ValidationIssue {
     | 'UNKNOWN_BINDING_NODE'
     | 'INVALID_BINDING_PATH'
     | 'UNKNOWN_OUTPUT_PORT'
-    | 'INVALID_LITERAL_TYPE';
+    | 'INVALID_LITERAL_TYPE'
+    | 'BINDING_TYPE_MISMATCH';
   nodeId?: string;
   edgeId?: string;
   // JSON Pointer relative to the graph; an empty string identifies the root.
