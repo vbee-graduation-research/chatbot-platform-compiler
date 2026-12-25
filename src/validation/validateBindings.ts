@@ -1,9 +1,10 @@
 import type { WorkflowGraph } from '../schemas/workflowSchema.js';
 import { nodeContracts } from './nodeContracts.js';
 import { matchesLiteralType } from './matchesLiteralType.js';
+import { isTypeAssignable } from './isTypeAssignable.js';
 import type { ValidationIssue } from './validationResult.js';
 
-// Check references and known literal types; node output types and nested fields remain pending.
+// Check references and declared types; nested fields and undefined named types remain pending.
 export function validateBindings(graph: WorkflowGraph): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   const nodes = new Map(graph.nodes.map((node) => [node.id, node]));
@@ -60,11 +61,20 @@ export function validateBindings(graph: WorkflowGraph): ValidationIssue[] {
         continue;
       }
       const sourceContract = nodeContracts.get(source.type + ':' + source.version)!;
-      if (!sourceContract.outputs.some((port) => port.name === parts[0])) {
+      const output = sourceContract.outputs.find((port) => port.name === parts[0]);
+      if (!output) {
         report(
           'UNKNOWN_OUTPUT_PORT',
           path + '/path',
           'Binding source must reference a declared output port.',
+        );
+        continue;
+      }
+      if (parts.length === 1 && isTypeAssignable(output.type, port.type) === false) {
+        report(
+          'BINDING_TYPE_MISMATCH',
+          path + '/path',
+          'Output type ' + output.type + ' is incompatible with input type ' + port.type + '.',
         );
       }
     }
