@@ -41,7 +41,9 @@ Expected response: HTTP 200 with `{"status":"ok"}`.
 | 400    | The body is not valid JSON                       |
 | 422    | The request or workflow is invalid; see `errors` |
 
-Each error has `code`, `message` and `path` (a JSON Pointer into the graph).
+Each error has `code`, `message` and `path` (a JSON Pointer into the graph). Node
+errors add `node_id` and `field`, for example `"node_id": "3"` and
+`"field": "responseMapping"`. Edge errors add `edge_id`.
 
 ## Verification
 

@@ -19,8 +19,10 @@ export interface ValidationIssue {
     | 'UNSUPPORTED_BINDING_PATH'
     | 'UNSUPPORTED_BINDING_TYPE'
     | 'FORBIDDEN_CONFIG_KEY';
-  nodeId?: string;
-  edgeId?: string;
+  node_id?: string;
+  edge_id?: string;
+  // Dot-separated location inside the node; config fields omit the config prefix.
+  field?: string;
   // JSON Pointer relative to the graph; an empty string identifies the root.
   path: string;
   message: string;
@@ -30,5 +32,15 @@ export type ValidationResult =
   { valid: true; errors: [] } | { valid: false; errors: ValidationIssue[] };
 
 export function invalidResult(issues: ValidationIssue[]): ValidationResult {
-  return { valid: false, errors: issues };
+  return { valid: false, errors: issues.map(withField) };
+}
+
+function withField(issue: ValidationIssue): ValidationIssue {
+  if (issue.node_id === undefined) return issue;
+  const field = issue.path
+    .replace(/^\/nodes\/\d+\/(config\/)?/, '')
+    .split('/')
+    .map((part) => part.replace(/~1/g, '/').replace(/~0/g, '~'))
+    .join('.');
+  return { ...issue, field };
 }

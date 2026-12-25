@@ -15,7 +15,7 @@ export function validateConfigPolicy(graph: WorkflowGraph): ValidationIssue[] {
         if (key === 'api_key') {
           issues.push({
             code: 'FORBIDDEN_CONFIG_KEY',
-            nodeId: node.id,
+            node_id: node.id,
             path: childPath,
             message: 'api_key must not be stored in node config.',
           });

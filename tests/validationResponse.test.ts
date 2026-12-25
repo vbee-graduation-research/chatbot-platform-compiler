@@ -11,14 +11,25 @@ it('returns 200 with no errors for a valid graph', async () => {
   });
 });
 
-it('returns 422 with valid=false when a well-formed graph is invalid', async () => {
+it('returns 422 with node_id and field when a well-formed graph is invalid', async () => {
   const graph = createGraph();
   graph.nodes[2].inputBindings = { response: { kind: 'node', nodeId: '9', path: 'text' } };
 
   const { status, body } = await validate({ graph });
 
   expect(status).toBe(422);
-  expect(body).toMatchObject({ valid: false, errors: [{ code: 'UNKNOWN_BINDING_NODE' }] });
+  expect(body).toEqual({
+    valid: false,
+    errors: [
+      {
+        code: 'UNKNOWN_BINDING_NODE',
+        node_id: '3',
+        field: 'inputBindings.response.nodeId',
+        path: '/nodes/2/inputBindings/response/nodeId',
+        message: 'Binding source node does not exist.',
+      },
+    ],
+  });
 });
 
 it.each([
@@ -40,6 +51,11 @@ it.each([
   expect(status).toBe(422);
   expect(body.valid).toBe(false);
   expect(body.errors[0]).toMatchObject({ code, message: expect.any(String) });
+});
+
+it('reports the config field without its config prefix', async () => {
+  const { body } = await validate({ graph: createGraph({ llm: { timeout: 91 } }) });
+  expect(body.errors).toMatchObject([{ node_id: '2', field: 'timeout' }]);
 });
 
 it('returns 400 with the same envelope for malformed JSON', async () => {

@@ -11,7 +11,7 @@ export function validateNodes(graph: WorkflowGraph): ValidationIssue[] {
     if (ids.has(node.id)) {
       issues.push({
         code: 'DUPLICATE_NODE_ID',
-        nodeId: node.id,
+        node_id: node.id,
         path: '/nodes/' + index + '/id',
         message: 'Node ID must be unique.',
       });
@@ -23,7 +23,7 @@ export function validateNodes(graph: WorkflowGraph): ValidationIssue[] {
     if (count > 1) {
       issues.push({
         code: 'INVALID_NODE_COUNT',
-        nodeId: node.id,
+        node_id: node.id,
         path: '/nodes/' + index + '/type',
         message: 'Expected exactly one node of type ' + node.type + '.',
       });
