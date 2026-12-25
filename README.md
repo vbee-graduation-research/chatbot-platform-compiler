@@ -45,6 +45,9 @@ Each error has `code`, `message` and `path` (a JSON Pointer into the graph). Nod
 errors add `node_id` and `field`, for example `"node_id": "3"` and
 `"field": "responseMapping"`. Edge errors add `edge_id`.
 
+The LLM node's `modelRef` must be listed in `src/validation/allowedModels.ts`; any
+other value returns `UNKNOWN_MODEL`.
+
 ## Verification
 
 ```powershell
