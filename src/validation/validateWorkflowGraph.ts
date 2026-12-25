@@ -1,6 +1,7 @@
 import { workflowSchema, type WorkflowGraph } from '../schemas/workflowSchema.js';
 import { validateNodeConfigs } from './validateNodeConfigs.js';
 import { validateNodes } from './validateNodes.js';
+import { validateEdges } from './validateEdges.js';
 import type { ValidationResult } from './validationResult.js';
 
 export function validateWorkflowGraph(input: unknown): ValidationResult {
@@ -21,11 +22,14 @@ export function validateWorkflowGraph(input: unknown): ValidationResult {
   const issues = [...validateNodeConfigs(parsed.data), ...validateNodes(parsed.data)];
   if (issues.length > 0) return { status: 'invalid', issues };
 
+  const edgeIssues = validateEdges(parsed.data);
+  if (edgeIssues.length > 0) return { status: 'invalid', issues: edgeIssues };
+
   return validateRemainingGraph(parsed.data);
 }
 
 function validateRemainingGraph(_graph: WorkflowGraph): ValidationResult {
-  // TODO(C02-EDGES): Validate endpoints, execution order and cycles.
+  // TODO(C02-EDGES): Validate edge count, execution order, reachability and cycles.
   // TODO(C02-BINDINGS): Validate paths, required ports, upstream sources and types.
   // TODO(C02-POLICY): Reject embedded api_key values without changing node contracts.
   // TODO(C02-TIMEOUT): Check the timeout after its request location is established.
