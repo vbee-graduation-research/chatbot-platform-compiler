@@ -7,9 +7,11 @@ const bindingSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('node'), nodeId: nonBlankString, path: nonBlankString }),
 ]);
 
+export const nodeTypeSchema = z.enum(['chat_input', 'ai.llm', 'chat_output']);
+
 const nodeSchema = z.strictObject({
   id: nonBlankString,
-  type: z.enum(['chat_input', 'ai.llm', 'chat_output']),
+  type: nodeTypeSchema,
   version: z.literal(1),
   position: z.strictObject({ x: z.number(), y: z.number() }).optional(),
   // Run validateNodeConfigs after this structural check, using original configSchema files.
@@ -25,7 +27,6 @@ const edgeSchema = z.strictObject({
   to: nonBlankString,
 });
 
-// TODO(C02-NODES): Enforce one node of each type and unique node IDs.
 // TODO(C02-EDGES): Check endpoints, direction and cycles.
 // TODO(C02-BINDINGS): Check paths, ports, required inputs, upstream sources and types.
 // TODO(C02-POLICY): Reject api_key separately without changing original configSchema files.

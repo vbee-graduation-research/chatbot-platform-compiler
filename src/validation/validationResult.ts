@@ -1,5 +1,9 @@
 export interface ValidationIssue {
-  code: 'INVALID_WORKFLOW_STRUCTURE' | 'INVALID_NODE_CONFIG';
+  code:
+    | 'INVALID_WORKFLOW_STRUCTURE'
+    | 'INVALID_NODE_CONFIG'
+    | 'DUPLICATE_NODE_ID'
+    | 'INVALID_NODE_COUNT';
   nodeId?: string;
   // JSON Pointer relative to the graph; an empty string identifies the root.
   path: string;
@@ -12,5 +16,5 @@ export type ValidationResult =
   | { status: 'invalid'; issues: ValidationIssue[] }
   | {
       status: 'incomplete';
-      pending: Array<'nodes' | 'edges' | 'bindings' | 'policy' | 'timeout'>;
+      pending: Array<'edges' | 'bindings' | 'policy' | 'timeout'>;
     };
