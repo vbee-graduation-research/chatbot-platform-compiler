@@ -11,7 +11,7 @@ const validators = new Map(
 
 export interface ConfigIssue extends ValidationIssue {
   code: 'INVALID_NODE_CONFIG';
-  nodeId: string;
+  node_id: string;
 }
 
 function configPath(error: ErrorObject): string {
@@ -34,7 +34,7 @@ export function validateNodeConfigs(graph: WorkflowGraph): ConfigIssue[] {
     if (validate(node.config)) return [];
     return (validate.errors ?? []).map((error) => ({
       code: 'INVALID_NODE_CONFIG' as const,
-      nodeId: node.id,
+      node_id: node.id,
       path: '/nodes/' + index + '/config' + configPath(error),
       message: error.message ?? 'Invalid node configuration.',
     }));

@@ -13,7 +13,7 @@ export function validateEdges(graph: WorkflowGraph): ValidationIssue[] {
     if (edgeIds.has(edge.id)) {
       issues.push({
         code: 'DUPLICATE_EDGE_ID',
-        edgeId: edge.id,
+        edge_id: edge.id,
         path: path + '/id',
         message: 'Edge ID must be unique.',
       });
@@ -24,7 +24,7 @@ export function validateEdges(graph: WorkflowGraph): ValidationIssue[] {
       if (!nodeIds.has(edge[endpoint])) {
         issues.push({
           code: 'UNKNOWN_EDGE_NODE',
-          edgeId: edge.id,
+          edge_id: edge.id,
           path: path + '/' + endpoint,
           message: 'Edge endpoint must reference an existing node.',
         });
@@ -34,7 +34,7 @@ export function validateEdges(graph: WorkflowGraph): ValidationIssue[] {
     if (edge.from === edge.to) {
       issues.push({
         code: 'SELF_LOOP',
-        edgeId: edge.id,
+        edge_id: edge.id,
         path,
         message: 'An edge cannot connect a node to itself.',
       });
@@ -45,7 +45,7 @@ export function validateEdges(graph: WorkflowGraph): ValidationIssue[] {
     if (connections.has(connection)) {
       issues.push({
         code: 'DUPLICATE_EDGE',
-        edgeId: edge.id,
+        edge_id: edge.id,
         path,
         message: 'Only one edge is allowed for a directed node pair.',
       });

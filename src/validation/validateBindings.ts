@@ -12,7 +12,7 @@ export function validateBindings(graph: WorkflowGraph): ValidationIssue[] {
     const contract = nodeContracts.get(node.type + ':' + node.version)!;
     const base = '/nodes/' + index + '/inputBindings';
     const report = (code: ValidationIssue['code'], path: string, message: string) => {
-      issues.push({ code, nodeId: node.id, path, message });
+      issues.push({ code, node_id: node.id, path, message });
     };
     for (const port of contract.inputs) {
       if (port.required && !Object.hasOwn(node.inputBindings, port.name)) {
