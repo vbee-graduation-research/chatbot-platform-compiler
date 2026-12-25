@@ -4,8 +4,8 @@ Internal compiler/runtime service using Express 5, TypeScript and ES modules.
 
 ## Current increment
 
-Health and local internal endpoint stubs are implemented. Validation and
-execution remain explicit 501 stubs. No database, internal token or model credentials are needed.
+Health and workflow validation are implemented. Execution remains an explicit
+501 stub. No database, internal token or model credentials are needed.
 
 ## Setup
 
@@ -29,6 +29,19 @@ GET http://127.0.0.1:3001/health
 ```
 
 Expected response: HTTP 200 with `{"status":"ok"}`.
+
+## Validate a workflow
+
+`POST /internal/v1/validate` accepts `{"graph": {...}}` and returns
+`{"valid": boolean, "errors": [...]}`. It never calls a model.
+
+| Status | Meaning                                                             |
+| ------ | ------------------------------------------------------------------- |
+| 200    | Validation completed; check `valid`                                 |
+| 400    | The body is not valid JSON                                          |
+| 422    | The request, graph structure or node config does not match a schema |
+
+Each error has `code`, `message` and `path` (a JSON Pointer into the graph).
 
 ## Verification
 
