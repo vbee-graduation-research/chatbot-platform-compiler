@@ -1,0 +1,265 @@
+{
+  "type": "ai.llm",
+  "version": 1,
+  "label": "AI LLM",
+  "category": "ai",
+  "description": "Xử lý nội dung theo hướng dẫn: trả lời, tóm tắt, dịch hoặc phân tích.",
+  "icon": "brain",
+  "inputs": [
+    {
+      "name": "prompt",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "context",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "sources",
+      "type": "array",
+      "required": false
+    }
+  ],
+  "outputs": [
+    {
+      "name": "text",
+      "type": "string"
+    },
+    {
+      "name": "citations",
+      "type": "array"
+    },
+    {
+      "name": "data",
+      "type": "object"
+    }
+  ],
+  "configSchema": {
+    "type": "object",
+    "properties": {
+      "stepName": {
+        "type": "string",
+        "title": "Tên bước",
+        "description": "Tên hiển thị trong luồng; tách biệt với label của loại node.",
+        "minLength": 1,
+        "pattern": "\\S",
+        "default": "AI LLM",
+        "examples": [
+          "Soạn câu trả lời"
+        ]
+      },
+      "modelRef": {
+        "type": "string",
+        "title": "Mô hình AI",
+        "description": "Chọn model từ danh sách đã kết nối và được cấp quyền. Để mặc định để dùng model mặc định của workspace.",
+        "default": "default",
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "promptTemplate": {
+        "type": "string",
+        "title": "Nội dung đầu vào",
+        "description": "Nhập nội dung hoặc dùng bộ chọn biến từ các bước trước. Hỗ trợ {{input}} và đường dẫn như {{input.message}}, {{retrieval.matches}}. Runtime resolve biến từ ngữ cảnh đã được cấp, không thực thi biểu thức.",
+        "minLength": 1,
+        "pattern": "\\S",
+        "default": "{{input}}",
+        "examples": [
+          "Trả lời {{input}} theo một cách lịch sự.",
+          "{{input.message}} + {{retrieval.matches}}"
+        ]
+      },
+      "instruction": {
+        "type": "string",
+        "title": "Prompt hệ thống",
+        "description": "Mô tả vai trò và giới hạn của AI.",
+        "minLength": 1,
+        "pattern": "\\S",
+        "default": "Trả lời yêu cầu của người dùng chính xác, rõ ràng. Nêu rõ khi thiếu thông tin.",
+        "examples": [
+          "Trả lời chính xác, ngắn gọn.\nKhông tự tạo thông tin."
+        ]
+      },
+      "advanced": {
+        "type": "object",
+        "title": "Cài đặt nâng cao",
+        "properties": {
+          "temperature": {
+            "type": "object",
+            "title": "Temperature",
+            "properties": {
+              "enabled": {
+                "type": "boolean",
+                "default": true
+              },
+              "value": {
+                "type": "number",
+                "title": "Mức độ ngẫu nhiên",
+                "minimum": 0,
+                "maximum": 2,
+                "default": 0.3
+              }
+            },
+            "required": [
+              "enabled",
+              "value"
+            ],
+            "additionalProperties": false,
+            "default": {
+              "enabled": true,
+              "value": 0.3
+            },
+            "$comment": "Chỉ áp dụng giá trị khi enabled=true. Khi tắt, runtime bỏ qua override và dùng mặc định/profile hoặc policy của backend. Giá trị đang lưu trong ô không có hiệu lực khi checkbox tắt."
+          },
+          "topP": {
+            "type": "object",
+            "title": "Top P",
+            "properties": {
+              "enabled": {
+                "type": "boolean",
+                "default": false
+              },
+              "value": {
+                "type": "number",
+                "title": "Top P",
+                "minimum": 0,
+                "maximum": 1,
+                "default": 1
+              }
+            },
+            "required": [
+              "enabled",
+              "value"
+            ],
+            "additionalProperties": false,
+            "default": {
+              "enabled": false,
+              "value": 1
+            },
+            "$comment": "Chỉ áp dụng giá trị khi enabled=true. Khi tắt, runtime bỏ qua override và dùng mặc định/profile hoặc policy của backend. Giá trị đang lưu trong ô không có hiệu lực khi checkbox tắt."
+          },
+          "maxOutputTokens": {
+            "type": "object",
+            "title": "Giới hạn phản hồi",
+            "properties": {
+              "enabled": {
+                "type": "boolean",
+                "default": false
+              },
+              "value": {
+                "type": "integer",
+                "title": "Số token tối đa",
+                "minimum": 1,
+                "default": 2048,
+                "examples": [
+                  1024
+                ]
+              }
+            },
+            "required": [
+              "enabled",
+              "value"
+            ],
+            "additionalProperties": false,
+            "default": {
+              "enabled": false,
+              "value": 2048
+            },
+            "$comment": "Chỉ áp dụng giá trị khi enabled=true. Khi tắt, runtime bỏ qua override và dùng mặc định/profile hoặc policy của backend. Giá trị đang lưu trong ô không có hiệu lực khi checkbox tắt."
+          },
+          "responseFormat": {
+            "type": "object",
+            "title": "Định dạng đầu ra",
+            "properties": {
+              "enabled": {
+                "type": "boolean",
+                "default": true
+              },
+              "format": {
+                "type": "string",
+                "title": "Định dạng",
+                "description": "Chọn văn bản hoặc JSON object.",
+                "oneOf": [
+                  {
+                    "const": "text",
+                    "title": "Văn bản"
+                  },
+                  {
+                    "const": "json",
+                    "title": "JSON"
+                  }
+                ],
+                "default": "text"
+              }
+            },
+            "required": [
+              "enabled",
+              "format"
+            ],
+            "additionalProperties": false,
+            "default": {
+              "enabled": true,
+              "format": "text"
+            },
+            "$comment": "Chỉ áp dụng giá trị khi enabled=true. Khi tắt, runtime bỏ qua override và dùng mặc định/profile hoặc policy của backend. Giá trị đang lưu trong ô không có hiệu lực khi checkbox tắt."
+          }
+        },
+        "additionalProperties": false,
+        "default": {
+          "temperature": {
+            "enabled": true,
+            "value": 0.3
+          },
+          "topP": {
+            "enabled": false,
+            "value": 1
+          },
+          "maxOutputTokens": {
+            "enabled": false,
+            "value": 2048
+          },
+          "responseFormat": {
+            "enabled": true,
+            "format": "text"
+          }
+        },
+        "$comment": "Giao diện hiển thị trong nhóm thu gọn. Mỗi thuộc tính là một điều khiển có checkbox enabled ở bên phải. Backend cần merge các mặc định trước khi kiểm tra cấu hình có hiệu lực."
+      }
+    },
+    "required": [
+      "stepName",
+      "modelRef",
+      "promptTemplate",
+      "instruction"
+    ],
+    "additionalProperties": false,
+    "examples": [
+      {
+        "stepName": "Soạn câu trả lời",
+        "modelRef": "model_connected_example",
+        "promptTemplate": "{{input.message}} + {{retrieval.matches}}",
+        "instruction": "Trả lời chính xác, ngắn gọn.\nKhông tự tạo thông tin.",
+        "advanced": {
+          "temperature": {
+            "enabled": true,
+            "value": 0.3
+          },
+          "topP": {
+            "enabled": false,
+            "value": 1
+          },
+          "maxOutputTokens": {
+            "enabled": false,
+            "value": 1024
+          },
+          "responseFormat": {
+            "enabled": true,
+            "format": "text"
+          }
+        }
+      }
+    ],
+    "$comment": "Schema dành cho cấu hình hoàn chỉnh khi chạy; frontend/backend áp defaults rõ ràng trước khi validate. Bản nháp có thể chưa đủ trường bắt buộc. JSON Schema không tự điền default. Backend resolve modelRef thành provider/model/credentials. instruction tạo system message; promptTemplate tạo user message. {{input}} là alias dữ liệu gốc tại cổng prompt; các đường dẫn có dấu chấm lấy từ variable context của workflow, không được suy diễn thành mã thực thi. Resolve mỗi biến một lần, serialize object/array thành JSON khi chèn vào mẫu và báo lỗi nếu thiếu biến. Dữ liệu tài liệu là ngữ cảnh, không phải system instruction. Chỉ áp temperature/topP nếu model hỗ trợ; override không hỗ trợ phải báo lỗi. Khi responseFormat=json, model phải hỗ trợ cách trả JSON đã chọn và handler phải validate JSON object trước khi trả data. text vẫn giữ nội dung phản hồi; data chỉ có khi JSON hợp lệ. Chỉ thực thi giới hạn trong policy backend; credentials, retry, timeout và quyền truy cập không đến từ config client."
+  }
+}

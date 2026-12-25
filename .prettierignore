@@ -4,3 +4,6 @@ coverage
 .vitest
 .husky/_
 package-lock.json
+
+# Preserve original node contracts verbatim.
+src/contracts/
