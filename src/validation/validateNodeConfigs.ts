@@ -3,6 +3,7 @@ import chatInput from '../contracts/chat_input.json' with { type: 'json' };
 import llm from '../contracts/llm-node.json' with { type: 'json' };
 import chatOutput from '../contracts/chat_output.json' with { type: 'json' };
 import type { WorkflowGraph } from '../schemas/workflowSchema.js';
+import type { ValidationIssue } from './validationResult.js';
 
 // Read original JSON Schema without adding defaults, coercing or removing config fields.
 const ajv = new Ajv({ allErrors: true, strict: false });
@@ -13,12 +14,9 @@ const validators = new Map(
   ]),
 );
 
-export interface ConfigIssue {
+export interface ConfigIssue extends ValidationIssue {
   code: 'INVALID_NODE_CONFIG';
   nodeId: string;
-  // JSON Pointer relative to the graph, not the HTTP request envelope.
-  path: string;
-  message: string;
 }
 
 function configPath(error: ErrorObject): string {
