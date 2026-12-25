@@ -27,7 +27,7 @@ const edgeSchema = z.strictObject({
   to: nonBlankString,
 });
 
-// TODO(C02-EDGES): Check endpoints, direction and cycles.
+// Edge count, direction, multi-node cycles and reachability are not restricted.
 // TODO(C02-BINDINGS): Check paths, ports, required inputs, upstream sources and types.
 // TODO(C02-POLICY): Reject api_key separately without changing original configSchema files.
 // Structural success is not full validation; keep HTTP endpoints stubbed until all steps exist.

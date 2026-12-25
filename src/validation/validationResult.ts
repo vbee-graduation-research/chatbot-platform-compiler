@@ -21,5 +21,5 @@ export type ValidationResult =
   | { status: 'invalid'; issues: ValidationIssue[] }
   | {
       status: 'incomplete';
-      pending: Array<'edges' | 'bindings' | 'policy' | 'timeout'>;
+      pending: Array<'bindings' | 'policy' | 'timeout'>;
     };
