@@ -28,7 +28,7 @@ const edgeSchema = z.strictObject({
 });
 
 // Edge count, direction, multi-node cycles and reachability are not restricted.
-// Structural success is not full validation; keep HTTP endpoints stubbed until all steps exist.
+// Structural success is not full validation; run the complete validation pipeline.
 export const workflowSchema = z.strictObject({
   schema_version: z.literal(1),
   nodes: z.array(nodeSchema),
