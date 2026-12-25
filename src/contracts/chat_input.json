@@ -1,0 +1,101 @@
+{
+  "type": "chat_input",
+  "version": 1,
+  "label": "Chat Input",
+  "category": "input",
+  "description": "Receive and normalize user chat requests",
+  "icon": "message-square",
+  "position": "entry",
+
+  "inputs": [],
+
+  "outputs": [
+    {
+      "name": "message",
+      "type": "string"
+    },
+    {
+      "name": "session",
+      "type": "Session"
+    },
+    {
+      "name": "history",
+      "type": "Message[]"
+    },
+    {
+      "name": "metadata",
+      "type": "object"
+    },
+    {
+      "name": "customFields",
+      "type": "object"
+    }
+  ],
+
+  "configSchema": {
+    "type": "object",
+    "properties": {
+      "messageField": {
+        "type": "string",
+        "default": "message"
+      },
+      "required": {
+        "type": "boolean",
+        "default": true
+      },
+      "maxLength": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 10000
+      },
+      "acceptedContentTypes": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": ["text", "image", "file", "audio"]
+        },
+        "default": ["text"]
+      },
+      "includeHistory": {
+        "type": "boolean",
+        "default": true
+      },
+      "historyLimit": {
+        "type": "integer",
+        "minimum": 0,
+        "default": 10
+      },
+      "customFields": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "dataType": {
+              "type": "string",
+              "enum": [
+                "string",
+                "number",
+                "boolean",
+                "object"
+              ]
+            },
+            "required": {
+              "type": "boolean",
+              "default": false
+            },
+            "defaultValue": {},
+            "description": {
+              "type": "string"
+            }
+          },
+          "required": ["key", "dataType"]
+        },
+        "default": []
+      }
+    },
+    "required": ["messageField"]
+  }
+}

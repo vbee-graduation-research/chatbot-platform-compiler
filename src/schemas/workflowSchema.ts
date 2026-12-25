@@ -7,7 +7,7 @@ const nodeSchema = z.strictObject({
   type: z.enum(['chat_input', 'ai.llm', 'chat_output']),
   version: z.literal(1),
   position: z.strictObject({ x: z.number(), y: z.number() }).optional(),
-  // TODO(C02-CONFIG): Validate against the original configSchema for this type/version.
+  // Run validateNodeConfigs after this structural check, using original configSchema files.
   // This structural step preserves config without defaults, coercion or invented fields.
   config: z.record(z.string(), z.json()),
 });

@@ -1,0 +1,92 @@
+{
+  "type": "chat_output",
+  "version": 1,
+  "label": "Chat Output",
+  "category": "output",
+  "description": "Format and return the final chatbot response",
+  "icon": "message-square-reply",
+  "position": "terminal",
+
+  "inputs": [
+    {
+      "name": "response",
+      "type": "string | AIMessage",
+      "required": true
+    },
+    {
+      "name": "citations",
+      "type": "Citation[]",
+      "required": false
+    },
+    {
+      "name": "metadata",
+      "type": "object",
+      "required": false
+    }
+  ],
+
+  "outputs": [],
+
+  "configSchema": {
+    "type": "object",
+    "properties": {
+      "responseMapping": {
+        "type": "string",
+        "title": "Response Content"
+      },
+      "role": {
+        "type": "string",
+        "enum": ["assistant", "agent", "system"],
+        "default": "assistant"
+      },
+      "responseFormat": {
+        "type": "string",
+        "enum": ["text", "markdown", "json"],
+        "default": "markdown"
+      },
+      "citationMapping": {
+        "type": "string"
+      },
+      "includeCitations": {
+        "type": "boolean",
+        "default": true
+      },
+      "metadataMapping": {
+        "type": "object",
+        "default": {}
+      },
+      "includeMetadata": {
+        "type": "boolean",
+        "default": true
+      },
+      "streaming": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "default": true
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["token", "message"],
+            "default": "token"
+          }
+        },
+        "required": ["enabled", "mode"]
+      },
+      "fallback": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "default": false
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "required": ["responseMapping"]
+  }
+}
