@@ -1,17 +1,12 @@
 import { Ajv, type ErrorObject } from 'ajv';
-import chatInput from '../contracts/chat_input.json' with { type: 'json' };
-import llm from '../contracts/llm-node.json' with { type: 'json' };
-import chatOutput from '../contracts/chat_output.json' with { type: 'json' };
+import { nodeContracts } from './nodeContracts.js';
 import type { WorkflowGraph } from '../schemas/workflowSchema.js';
 import type { ValidationIssue } from './validationResult.js';
 
 // Read original JSON Schema without adding defaults, coercing or removing config fields.
 const ajv = new Ajv({ allErrors: true, strict: false });
 const validators = new Map(
-  [chatInput, llm, chatOutput].map((contract) => [
-    contract.type + ':' + contract.version,
-    ajv.compile(contract.configSchema),
-  ]),
+  Array.from(nodeContracts, ([key, contract]) => [key, ajv.compile(contract.configSchema)]),
 );
 
 export interface ConfigIssue extends ValidationIssue {
