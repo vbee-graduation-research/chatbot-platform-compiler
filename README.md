@@ -35,11 +35,11 @@ Expected response: HTTP 200 with `{"status":"ok"}`.
 `POST /internal/v1/validate` accepts `{"graph": {...}}` and returns
 `{"valid": boolean, "errors": [...]}`. It never calls a model.
 
-| Status | Meaning                                                             |
-| ------ | ------------------------------------------------------------------- |
-| 200    | Validation completed; check `valid`                                 |
-| 400    | The body is not valid JSON                                          |
-| 422    | The request, graph structure or node config does not match a schema |
+| Status | Meaning                                          |
+| ------ | ------------------------------------------------ |
+| 200    | The workflow is valid                            |
+| 400    | The body is not valid JSON                       |
+| 422    | The request or workflow is invalid; see `errors` |
 
 Each error has `code`, `message` and `path` (a JSON Pointer into the graph).
 

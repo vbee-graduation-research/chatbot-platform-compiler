@@ -1,13 +1,12 @@
 import { Router, json, type ErrorRequestHandler } from 'express';
 import { executeWorkflow, validateWorkflow } from '../service/internalService.js';
-import { hasSchemaError } from '../validation/validationResult.js';
 
 export function internalRoutes() {
   const router = Router();
   router.use(json());
   router.post('/validate', (req, res) => {
     const result = validateWorkflow(req.body);
-    res.status(hasSchemaError(result) ? 422 : 200).json(result);
+    res.status(result.valid ? 200 : 422).json(result);
   });
   router.post('/execute', (req, res) => {
     res.status(501).json(executeWorkflow(req.body));

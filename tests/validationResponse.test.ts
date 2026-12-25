@@ -11,13 +11,13 @@ it('returns 200 with no errors for a valid graph', async () => {
   });
 });
 
-it('returns 200 with valid=false when a well-formed graph is invalid', async () => {
+it('returns 422 with valid=false when a well-formed graph is invalid', async () => {
   const graph = createGraph();
   graph.nodes[2].inputBindings = { response: { kind: 'node', nodeId: '9', path: 'text' } };
 
   const { status, body } = await validate({ graph });
 
-  expect(status).toBe(200);
+  expect(status).toBe(422);
   expect(body).toMatchObject({ valid: false, errors: [{ code: 'UNKNOWN_BINDING_NODE' }] });
 });
 
