@@ -5,7 +5,8 @@ export function internalRoutes() {
   const router = Router();
   router.use(json());
   router.post('/validate', (req, res) => {
-    res.status(501).json(validateWorkflow(req.body));
+    const result = validateWorkflow(req.body);
+    res.status(result.status === 'invalid' ? 422 : 200).json(result);
   });
   router.post('/execute', (req, res) => {
     res.status(501).json(executeWorkflow(req.body));
