@@ -28,7 +28,6 @@ const edgeSchema = z.strictObject({
 });
 
 // Edge count, direction, multi-node cycles and reachability are not restricted.
-// TODO(C02-BINDINGS): Check nested output fields and data types; ordering rules are deferred.
 // TODO(C02-POLICY): Reject api_key separately without changing original configSchema files.
 // Structural success is not full validation; keep HTTP endpoints stubbed until all steps exist.
 export const workflowSchema = z.strictObject({

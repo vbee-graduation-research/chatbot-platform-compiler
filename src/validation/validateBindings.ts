@@ -4,7 +4,7 @@ import { matchesLiteralType } from './matchesLiteralType.js';
 import { isTypeAssignable } from './isTypeAssignable.js';
 import type { ValidationIssue } from './validationResult.js';
 
-// Check references and declared types; nested fields and undefined named types remain pending.
+// Accept only bindings whose declared paths and types can be verified from the contracts.
 export function validateBindings(graph: WorkflowGraph): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   const nodes = new Map(graph.nodes.map((node) => [node.id, node]));
@@ -31,7 +31,14 @@ export function validateBindings(graph: WorkflowGraph): ValidationIssue[] {
         continue;
       }
       if (binding.kind === 'literal') {
-        if (matchesLiteralType(binding.value, port.type) === false) {
+        const matches = matchesLiteralType(binding.value, port.type);
+        if (matches === undefined) {
+          report(
+            'UNSUPPORTED_BINDING_TYPE',
+            path + '/value',
+            'Cannot verify literal against input type ' + port.type + ' without its schema.',
+          );
+        } else if (!matches) {
           report(
             'INVALID_LITERAL_TYPE',
             path + '/value',
@@ -70,7 +77,22 @@ export function validateBindings(graph: WorkflowGraph): ValidationIssue[] {
         );
         continue;
       }
-      if (parts.length === 1 && isTypeAssignable(output.type, port.type) === false) {
+      if (parts.length > 1) {
+        report(
+          'UNSUPPORTED_BINDING_PATH',
+          path + '/path',
+          'Nested output fields require a field schema that this contract does not provide.',
+        );
+        continue;
+      }
+      const assignable = isTypeAssignable(output.type, port.type);
+      if (assignable === undefined) {
+        report(
+          'UNSUPPORTED_BINDING_TYPE',
+          path + '/path',
+          'Cannot verify output type ' + output.type + ' against input type ' + port.type + '.',
+        );
+      } else if (!assignable) {
         report(
           'BINDING_TYPE_MISMATCH',
           path + '/path',
