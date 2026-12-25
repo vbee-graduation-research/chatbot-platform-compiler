@@ -29,9 +29,8 @@ export function validateWorkflowGraph(input: unknown): ValidationResult {
 }
 
 function validateRemainingGraph(_graph: WorkflowGraph): ValidationResult {
-  // TODO(C02-EDGES): Validate edge count, execution order, reachability and cycles.
   // TODO(C02-BINDINGS): Validate paths, required ports, upstream sources and types.
   // TODO(C02-POLICY): Reject embedded api_key values without changing node contracts.
   // TODO(C02-TIMEOUT): Check the timeout after its request location is established.
-  return { status: 'incomplete', pending: ['edges', 'bindings', 'policy', 'timeout'] };
+  return { status: 'incomplete', pending: ['bindings', 'policy', 'timeout'] };
 }
