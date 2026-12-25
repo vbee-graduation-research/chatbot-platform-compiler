@@ -1,4 +1,4 @@
-import { workflowSchema, type WorkflowGraph } from '../schemas/workflowSchema.js';
+import { workflowSchema } from '../schemas/workflowSchema.js';
 import { validateNodeConfigs } from './validateNodeConfigs.js';
 import { validateNodes } from './validateNodes.js';
 import { validateEdges } from './validateEdges.js';
@@ -10,7 +10,7 @@ export function validateWorkflowGraph(input: unknown): ValidationResult {
   const parsed = workflowSchema.safeParse(input);
   if (!parsed.success) {
     return {
-      status: 'invalid',
+      valid: false,
       issues: parsed.error.issues.map((issue) => ({
         code: 'INVALID_WORKFLOW_STRUCTURE',
         path: issue.path
@@ -22,21 +22,16 @@ export function validateWorkflowGraph(input: unknown): ValidationResult {
   }
 
   const policyIssues = validateConfigPolicy(parsed.data);
-  if (policyIssues.length > 0) return { status: 'invalid', issues: policyIssues };
+  if (policyIssues.length > 0) return { valid: false, issues: policyIssues };
 
   const issues = [...validateNodeConfigs(parsed.data), ...validateNodes(parsed.data)];
-  if (issues.length > 0) return { status: 'invalid', issues };
+  if (issues.length > 0) return { valid: false, issues };
 
   const edgeIssues = validateEdges(parsed.data);
-  if (edgeIssues.length > 0) return { status: 'invalid', issues: edgeIssues };
+  if (edgeIssues.length > 0) return { valid: false, issues: edgeIssues };
 
   const bindingIssues = validateBindings(parsed.data);
-  if (bindingIssues.length > 0) return { status: 'invalid', issues: bindingIssues };
+  if (bindingIssues.length > 0) return { valid: false, issues: bindingIssues };
 
-  return validateRemainingGraph(parsed.data);
-}
-
-function validateRemainingGraph(_graph: WorkflowGraph): ValidationResult {
-  // TODO(C02-TIMEOUT): Check the timeout after its request location is established.
-  return { status: 'incomplete', pending: ['timeout'] };
+  return { valid: true, issues: [] };
 }

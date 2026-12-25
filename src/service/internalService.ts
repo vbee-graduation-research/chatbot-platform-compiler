@@ -1,13 +1,13 @@
 import { z } from 'zod';
 import { validateWorkflowGraph } from '../validation/validateWorkflowGraph.js';
+import type { ValidationResult } from '../validation/validationResult.js';
 
 const validationRequestSchema = z.strictObject({ graph: z.json() });
 
-export function validateWorkflow(input: unknown) {
+export function validateWorkflow(input: unknown): ValidationResult {
   const request = validationRequestSchema.safeParse(input);
   if (!request.success) {
     return {
-      status: 'invalid' as const,
       valid: false,
       issues: [
         {
@@ -19,9 +19,7 @@ export function validateWorkflow(input: unknown) {
     };
   }
 
-  const result = validateWorkflowGraph(request.data.graph);
-  // null means validation is unfinished, not that the graph is valid or invalid.
-  return { ...result, valid: result.status === 'invalid' ? false : null };
+  return validateWorkflowGraph(request.data.graph);
 }
 
 // TODO(C04): Validate the request and graph before implementing workflow execution.

@@ -6,17 +6,32 @@ export function internalRoutes() {
   router.use(json());
   router.post('/validate', (req, res) => {
     const result = validateWorkflow(req.body);
-    res.status(result.status === 'invalid' ? 422 : 200).json(result);
+    res.status(result.valid ? 200 : 422).json(result);
   });
   router.post('/execute', (req, res) => {
     res.status(501).json(executeWorkflow(req.body));
   });
-  const handleError: ErrorRequestHandler = (error, _req, res, _next) => {
-    if (error instanceof SyntaxError && 'type' in error && error.type === 'entity.parse.failed') {
-      res.status(400).json({ error: 'INVALID_JSON' });
+  const handleError: ErrorRequestHandler = (error, req, res, _next) => {
+    const invalidJson =
+      error instanceof SyntaxError && 'type' in error && error.type === 'entity.parse.failed';
+    const code = invalidJson ? 'INVALID_JSON' : 'INTERNAL_SERVER_ERROR';
+    res.status(invalidJson ? 400 : 500);
+    if (/^\/validate\/?$/i.test(req.path)) {
+      res.json({
+        valid: false,
+        issues: [
+          {
+            code,
+            path: '',
+            message: invalidJson
+              ? 'Request body must be valid JSON.'
+              : 'Validation could not be completed.',
+          },
+        ],
+      });
       return;
     }
-    res.status(500).json({ error: 'INTERNAL_SERVER_ERROR' });
+    res.json({ error: code });
   };
   router.use(handleError);
   return router;
