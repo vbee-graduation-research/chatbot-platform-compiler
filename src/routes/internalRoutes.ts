@@ -19,7 +19,7 @@ export function internalRoutes() {
     if (/^\/validate\/?$/i.test(req.path)) {
       res.json({
         valid: false,
-        issues: [
+        errors: [
           {
             code,
             path: '',

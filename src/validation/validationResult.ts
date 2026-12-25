@@ -27,4 +27,8 @@ export interface ValidationIssue {
 }
 
 export type ValidationResult =
-  { valid: true; issues: [] } | { valid: false; issues: ValidationIssue[] };
+  { valid: true; errors: [] } | { valid: false; errors: ValidationIssue[] };
+
+export function invalidResult(issues: ValidationIssue[]): ValidationResult {
+  return { valid: false, errors: issues };
+}

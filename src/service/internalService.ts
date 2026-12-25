@@ -9,7 +9,7 @@ export function validateWorkflow(input: unknown): ValidationResult {
   if (!request.success) {
     return {
       valid: false,
-      issues: [
+      errors: [
         {
           code: 'INVALID_VALIDATION_REQUEST',
           path: '',
