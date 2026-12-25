@@ -3,8 +3,13 @@ export interface ValidationIssue {
     | 'INVALID_WORKFLOW_STRUCTURE'
     | 'INVALID_NODE_CONFIG'
     | 'DUPLICATE_NODE_ID'
-    | 'INVALID_NODE_COUNT';
+    | 'INVALID_NODE_COUNT'
+    | 'DUPLICATE_EDGE_ID'
+    | 'UNKNOWN_EDGE_NODE'
+    | 'SELF_LOOP'
+    | 'DUPLICATE_EDGE';
   nodeId?: string;
+  edgeId?: string;
   // JSON Pointer relative to the graph; an empty string identifies the root.
   path: string;
   message: string;
