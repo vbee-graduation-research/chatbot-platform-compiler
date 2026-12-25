@@ -3,6 +3,7 @@ import { validateNodeConfigs } from './validateNodeConfigs.js';
 import { validateNodes } from './validateNodes.js';
 import { validateEdges } from './validateEdges.js';
 import { validateBindings } from './validateBindings.js';
+import { validateConfigPolicy } from './validateConfigPolicy.js';
 import type { ValidationResult } from './validationResult.js';
 
 export function validateWorkflowGraph(input: unknown): ValidationResult {
@@ -20,6 +21,9 @@ export function validateWorkflowGraph(input: unknown): ValidationResult {
     };
   }
 
+  const policyIssues = validateConfigPolicy(parsed.data);
+  if (policyIssues.length > 0) return { status: 'invalid', issues: policyIssues };
+
   const issues = [...validateNodeConfigs(parsed.data), ...validateNodes(parsed.data)];
   if (issues.length > 0) return { status: 'invalid', issues };
 
@@ -33,7 +37,6 @@ export function validateWorkflowGraph(input: unknown): ValidationResult {
 }
 
 function validateRemainingGraph(_graph: WorkflowGraph): ValidationResult {
-  // TODO(C02-POLICY): Reject embedded api_key values without changing node contracts.
   // TODO(C02-TIMEOUT): Check the timeout after its request location is established.
-  return { status: 'incomplete', pending: ['policy', 'timeout'] };
+  return { status: 'incomplete', pending: ['timeout'] };
 }
