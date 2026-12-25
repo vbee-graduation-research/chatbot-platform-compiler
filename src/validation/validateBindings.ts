@@ -1,8 +1,9 @@
 import type { WorkflowGraph } from '../schemas/workflowSchema.js';
 import { nodeContracts } from './nodeContracts.js';
+import { matchesLiteralType } from './matchesLiteralType.js';
 import type { ValidationIssue } from './validationResult.js';
 
-// Check declared ports and references only; data types and nested fields remain pending.
+// Check references and known literal types; node output types and nested fields remain pending.
 export function validateBindings(graph: WorkflowGraph): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   const nodes = new Map(graph.nodes.map((node) => [node.id, node]));
@@ -23,10 +24,21 @@ export function validateBindings(graph: WorkflowGraph): ValidationIssue[] {
     }
     for (const [input, binding] of Object.entries(node.inputBindings)) {
       const path = base + '/' + input.replace(/~/g, '~0').replace(/\//g, '~1');
-      if (!contract.inputs.some((port) => port.name === input)) {
+      const port = contract.inputs.find((port) => port.name === input);
+      if (!port) {
         report('UNKNOWN_INPUT_PORT', path, 'Binding must target a declared input port.');
+        continue;
       }
-      if (binding.kind === 'literal') continue;
+      if (binding.kind === 'literal') {
+        if (matchesLiteralType(binding.value, port.type) === false) {
+          report(
+            'INVALID_LITERAL_TYPE',
+            path + '/value',
+            'Literal must match input type ' + port.type + '.',
+          );
+        }
+        continue;
+      }
       const source = nodes.get(binding.nodeId);
       if (!source) {
         report('UNKNOWN_BINDING_NODE', path + '/nodeId', 'Binding source node does not exist.');

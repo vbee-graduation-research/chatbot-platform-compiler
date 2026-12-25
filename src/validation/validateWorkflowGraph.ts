@@ -33,7 +33,7 @@ export function validateWorkflowGraph(input: unknown): ValidationResult {
 }
 
 function validateRemainingGraph(_graph: WorkflowGraph): ValidationResult {
-  // TODO(C02-BINDINGS): Validate nested output fields and binding data types; execution order rules are deferred.
+  // TODO(C02-BINDINGS): Validate node output types, nested fields and undefined named types; ordering rules are deferred.
   // TODO(C02-POLICY): Reject embedded api_key values without changing node contracts.
   // TODO(C02-TIMEOUT): Check the timeout after its request location is established.
   return { status: 'incomplete', pending: ['bindings', 'policy', 'timeout'] };
