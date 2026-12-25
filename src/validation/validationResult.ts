@@ -7,7 +7,12 @@ export interface ValidationIssue {
     | 'DUPLICATE_EDGE_ID'
     | 'UNKNOWN_EDGE_NODE'
     | 'SELF_LOOP'
-    | 'DUPLICATE_EDGE';
+    | 'DUPLICATE_EDGE'
+    | 'MISSING_REQUIRED_INPUT'
+    | 'UNKNOWN_INPUT_PORT'
+    | 'UNKNOWN_BINDING_NODE'
+    | 'INVALID_BINDING_PATH'
+    | 'UNKNOWN_OUTPUT_PORT';
   nodeId?: string;
   edgeId?: string;
   // JSON Pointer relative to the graph; an empty string identifies the root.
