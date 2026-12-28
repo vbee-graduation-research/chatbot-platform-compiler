@@ -48,6 +48,13 @@ errors add `node_id` and `field`, for example `"node_id": "3"` and
 The LLM node's `modelRef` must be listed in `src/validation/allowedModels.ts`; any
 other value returns `UNKNOWN_MODEL`.
 
+Templates may use these variables; anything else returns `UNKNOWN_VARIABLE`:
+
+| Node          | Field             | Variables                             |
+| ------------- | ----------------- | ------------------------------------- |
+| `ai.llm`      | `promptTemplate`  | `{{input.message}}`, `{{input}}`      |
+| `chat_output` | `responseMapping` | `{{input.message}}`, `{{llm.answer}}` |
+
 ## Verification
 
 ```powershell
