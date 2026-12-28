@@ -4,8 +4,8 @@ Internal compiler/runtime service using Express 5, TypeScript and ES modules.
 
 ## Current increment
 
-Health and workflow validation are implemented. C04 starts with the HTTP contract
-for one execute request.
+Health and workflow validation are implemented. C04 validates and prepares the
+graph for one execute request.
 
 ## Execute a workflow
 
@@ -27,13 +27,20 @@ to verify the responses below.
 | ------ | ---------------------------------------------------- |
 | 400    | The body is malformed JSON                           |
 | 401    | The bearer token is missing or incorrect             |
-| 422    | The request envelope is invalid                      |
-| 501    | The envelope is valid and execution is still pending |
+| 422    | The request envelope or graph is invalid             |
+| 501    | The graph is prepared and execution is still pending |
 | 503    | The compiler has no token configured                 |
 
-The next increment will validate and prepare the graph. A subsequent runtime
-increment will return `run_id`, `status: "succeeded"`, `output`, `error: null`
-and `trace` on success. The initial output is `{ message, role, format }`.
+The example above uses an empty graph and returns 422. Supply a valid C03 graph
+to exercise preparation. The compiler combines edges and node bindings to
+require dependencies from chat input to model to chat output, regardless of
+the order in which nodes are listed. Execute accepts prompt, context and
+response bindings. Node references can use the chat input message or model
+text from an earlier stage. The graph is prepared without calling a model.
+
+A subsequent runtime increment will return `run_id`, `status: "succeeded"`,
+`output`, `error: null` and `trace` on success. The initial output is
+`{ message, role, format }`.
 
 ## Setup
 

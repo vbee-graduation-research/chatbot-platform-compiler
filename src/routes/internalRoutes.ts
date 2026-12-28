@@ -1,5 +1,5 @@
 import { Router, json, type ErrorRequestHandler } from 'express';
-import { validateExecuteRequest, validateWorkflow } from '../service/internalService.js';
+import { prepareExecuteRequest, validateWorkflow } from '../service/internalService.js';
 
 export function internalRoutes(token?: string) {
   const router = Router();
@@ -17,13 +17,13 @@ export function internalRoutes(token?: string) {
       res.status(401).json({ error: 'UNAUTHORIZED' });
       return;
     }
-    const result = validateExecuteRequest(req.body);
+    const result = prepareExecuteRequest(req.body);
     if (!result.valid) {
-      res.status(422).json({ error: 'INVALID_EXECUTE_REQUEST', errors: result.errors });
+      res.status(422).json({ error: result.error, errors: result.errors });
       return;
     }
 
-    // TODO(C04-runtime): Reuse C03 validation and prepare the graph in the next increment.
+    // TODO(C04-runtime): Run the prepared steps through the model port.
     res.status(501).json({ error: 'EXECUTION_NOT_IMPLEMENTED' });
   });
   const handleError: ErrorRequestHandler = (error, req, res, _next) => {

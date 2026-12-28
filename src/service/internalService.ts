@@ -1,6 +1,7 @@
 import { z } from 'zod';
-import { validateWorkflowGraph } from '../validation/validateWorkflowGraph.js';
+import { checkWorkflowGraph, validateWorkflowGraph } from '../validation/validateWorkflowGraph.js';
 import type { ValidationResult } from '../validation/validationResult.js';
+import { prepareWorkflowGraph } from './prepareWorkflowGraph.js';
 
 const validationRequestSchema = z.strictObject({ graph: z.json() });
 
@@ -28,18 +29,29 @@ const executeRequestSchema = z.strictObject({
   message: z.string().refine((message) => /\S/u.test(message), 'Must contain non-whitespace text.'),
 });
 
-export function validateExecuteRequest(input: unknown) {
+export function prepareExecuteRequest(input: unknown) {
   const request = executeRequestSchema.safeParse(input);
-  if (request.success) return { valid: true, errors: [] };
+  if (!request.success) {
+    return {
+      valid: false as const,
+      error: 'INVALID_EXECUTE_REQUEST',
+      errors: request.error.issues.map((issue) => ({
+        code: 'INVALID_EXECUTE_REQUEST',
+        message: issue.message,
+        path: issue.path
+          .map((segment) => '/' + String(segment).replaceAll('~', '~0').replaceAll('/', '~1'))
+          .join(''),
+      })),
+    };
+  }
 
+  const graph = checkWorkflowGraph(request.data.config.graph);
+  if (!graph.valid) return { ...graph, error: 'INVALID_WORKFLOW' };
+  const preparation = prepareWorkflowGraph(graph.graph);
+  if (!preparation.valid) return { ...preparation, error: 'INVALID_WORKFLOW' };
   return {
-    valid: false,
-    errors: request.error.issues.map((issue) => ({
-      code: 'INVALID_EXECUTE_REQUEST',
-      message: issue.message,
-      path: issue.path
-        .map((segment) => '/' + String(segment).replaceAll('~', '~0').replaceAll('/', '~1'))
-        .join(''),
-    })),
+    ...preparation,
+    runId: request.data.run_id,
+    message: request.data.message,
   };
 }

@@ -34,7 +34,9 @@ export interface ValidationIssue {
 export type ValidationResult =
   { valid: true; errors: [] } | { valid: false; errors: ValidationIssue[] };
 
-export function invalidResult(issues: ValidationIssue[]): ValidationResult {
+export function invalidResult(
+  issues: ValidationIssue[],
+): Extract<ValidationResult, { valid: false }> {
   return { valid: false, errors: issues.map(withField) };
 }
 

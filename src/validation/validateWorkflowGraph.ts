@@ -1,4 +1,4 @@
-import { workflowSchema } from '../schemas/workflowSchema.js';
+import { workflowSchema, type WorkflowGraph } from '../schemas/workflowSchema.js';
 import { validateNodeConfigs } from './validateNodeConfigs.js';
 import { validateNodes } from './validateNodes.js';
 import { validateEdges } from './validateEdges.js';
@@ -9,6 +9,13 @@ import { validateConfigPolicy } from './validateConfigPolicy.js';
 import { invalidResult, type ValidationResult } from './validationResult.js';
 
 export function validateWorkflowGraph(input: unknown): ValidationResult {
+  const result = checkWorkflowGraph(input);
+  return result.valid ? { valid: true, errors: [] } : result;
+}
+
+export function checkWorkflowGraph(
+  input: unknown,
+): { valid: true; graph: WorkflowGraph } | Extract<ValidationResult, { valid: false }> {
   const parsed = workflowSchema.safeParse(input);
   if (!parsed.success) {
     return invalidResult(
@@ -39,5 +46,5 @@ export function validateWorkflowGraph(input: unknown): ValidationResult {
   ];
   if (contentIssues.length > 0) return invalidResult(contentIssues);
 
-  return { valid: true, errors: [] };
+  return { valid: true, graph: parsed.data };
 }
