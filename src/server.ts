@@ -3,7 +3,7 @@ import { createApp } from './app.js';
 
 config({ quiet: true });
 
-const app = createApp();
+const app = createApp(process.env.RUNTIME_INTERNAL_TOKEN);
 const PORT = Number(process.env.PORT ?? 3001);
 if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
   throw new Error('PORT must be an integer between 1 and 65535.');

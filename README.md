@@ -4,8 +4,36 @@ Internal compiler/runtime service using Express 5, TypeScript and ES modules.
 
 ## Current increment
 
-Health and workflow validation are implemented. Execution remains an explicit
-501 stub. No database, internal token or model credentials are needed.
+Health and workflow validation are implemented. C04 starts with the HTTP contract
+for one execute request.
+
+## Execute a workflow
+
+`POST /internal/v1/execute` accepts JSON with the caller's envelope.
+
+```json
+{
+  "run_id": "d9426964-8eea-4fa1-a1e1-123456789abc",
+  "config": { "title": "Greeting", "graph": {} },
+  "message": "Xin chào"
+}
+```
+
+Set `RUNTIME_INTERNAL_TOKEN` on the compiler and send the matching
+`Authorization: Bearer <token>` header. Use the example on a loopback instance
+to verify the responses below.
+
+| Status | Meaning                                              |
+| ------ | ---------------------------------------------------- |
+| 400    | The body is malformed JSON                           |
+| 401    | The bearer token is missing or incorrect             |
+| 422    | The request envelope is invalid                      |
+| 501    | The envelope is valid and execution is still pending |
+| 503    | The compiler has no token configured                 |
+
+The next increment will validate and prepare the graph. A subsequent runtime
+increment will return `run_id`, `status: "succeeded"`, `output`, `error: null`
+and `trace` on success. The initial output is `{ message, role, format }`.
 
 ## Setup
 
@@ -21,8 +49,8 @@ npm.cmd run dev
 The default port is 3001, separate from the API's default port 3000. To override it
 in PowerShell, set `$env:PORT = "3002"` before starting the service. The service
 loads .env; existing process environment variables take precedence. It binds only
-to 127.0.0.1 while authentication is deferred (TODO C01-AUTH). The original C01
-acceptance criteria for missing/incorrect tokens returning 401 remain pending.
+to localhost. Execute requires the internal token; health and validation retain
+their existing behavior.
 
 ```http
 GET http://127.0.0.1:3001/health

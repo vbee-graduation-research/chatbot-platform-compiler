@@ -22,7 +22,24 @@ export function validateWorkflow(input: unknown): ValidationResult {
   return validateWorkflowGraph(request.data.graph);
 }
 
-// TODO(C04): Validate the request and graph before implementing workflow execution.
-export function executeWorkflow(_input: unknown) {
-  return { error: 'EXECUTION_NOT_IMPLEMENTED' };
+const executeRequestSchema = z.strictObject({
+  run_id: z.string().uuid(),
+  config: z.strictObject({ title: z.string(), graph: z.json() }),
+  message: z.string().refine((message) => /\S/u.test(message), 'Must contain non-whitespace text.'),
+});
+
+export function validateExecuteRequest(input: unknown) {
+  const request = executeRequestSchema.safeParse(input);
+  if (request.success) return { valid: true, errors: [] };
+
+  return {
+    valid: false,
+    errors: request.error.issues.map((issue) => ({
+      code: 'INVALID_EXECUTE_REQUEST',
+      message: issue.message,
+      path: issue.path
+        .map((segment) => '/' + String(segment).replaceAll('~', '~0').replaceAll('/', '~1'))
+        .join(''),
+    })),
+  };
 }
