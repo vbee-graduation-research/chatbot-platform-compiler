@@ -3,6 +3,7 @@ dist
 coverage
 .vitest
 .husky/_
+.agent-office/
 package-lock.json
 
 # Preserve original node contracts verbatim.

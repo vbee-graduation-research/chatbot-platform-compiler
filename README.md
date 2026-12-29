@@ -116,8 +116,10 @@ npm.cmd run check
 ```
 
 This runs ESLint, Prettier check, TypeScript checking, Vitest and the production
-build. GitHub Actions runs it on Windows and Linux with Node from `.nvmrc` for
-pull requests targeting main and pushes to main. CI also checks PR commit messages.
+build. Vitest discovers application tests under `tests/`. Local `.agent-office/`
+tooling has its own test runner and is excluded from application lint, formatting
+and test discovery. GitHub Actions runs checks on Windows and Linux with Node from `.nvmrc` for
+pull requests (including stacked PRs) and pushes to main. CI also checks PR commit messages.
 No database, tokens or other secrets are needed.
 
 The pre-commit hook runs ESLint and Prettier on staged files. The commit-msg hook
