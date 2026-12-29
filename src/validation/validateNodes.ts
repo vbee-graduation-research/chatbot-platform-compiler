@@ -1,4 +1,5 @@
-import { nodeTypeSchema, type WorkflowGraph } from '../schemas/workflowSchema.js';
+import type { WorkflowGraph } from '../schemas/workflowSchema.js';
+import { singleTurnTypes } from './singleTurnPolicy.js';
 import type { ValidationIssue } from './validationResult.js';
 
 // Call after the structural schema validates node types and versions.
@@ -30,7 +31,7 @@ export function validateNodes(graph: WorkflowGraph): ValidationIssue[] {
     }
   });
 
-  for (const type of nodeTypeSchema.options) {
+  for (const type of singleTurnTypes) {
     if (!counts.has(type)) {
       issues.push({
         code: 'INVALID_NODE_COUNT',
