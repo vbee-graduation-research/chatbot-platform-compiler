@@ -1,8 +1,7 @@
-import { FakeChatModel } from '@langchain/core/utils/testing';
 import { expect, it, vi } from 'vitest';
 import { compileWorkflow } from '../src/compiler/compileWorkflow.js';
 import { singleTurnHandlers } from '../src/nodes/singleTurnHandlers.js';
-import type { ChatModel } from '../src/runtime/contracts.js';
+import { fakeModel, overlap } from './fixtures/chatModel.js';
 import { executeWorkflow } from '../src/runtime/executeWorkflow.js';
 import { prepareExecuteRequest } from '../src/service/internalService.js';
 import { createExecuteRequest } from './fixtures/executeRequest.js';
@@ -11,31 +10,6 @@ function prepare(request = createExecuteRequest()) {
   const result = prepareExecuteRequest(request);
   if (!result.valid) throw new Error(JSON.stringify(result.errors));
   return result;
-}
-
-function fakeModel(): ChatModel {
-  const chat = new FakeChatModel({});
-  return async ({ system, prompt }) => {
-    const response = await chat.invoke([
-      ['system', system],
-      ['human', prompt],
-    ]);
-    return { text: response.text };
-  };
-}
-
-// A sequential implementation cannot pass this barrier.
-function overlap(model: ChatModel): ChatModel {
-  let release!: () => void;
-  const gate = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  let arrivals = 0;
-  return async (request) => {
-    if (++arrivals === 2) release();
-    await gate;
-    return model(request);
-  };
 }
 
 it('executes overlapping requests with a LangChain fake chat model and isolated results', async () => {

@@ -8,6 +8,8 @@ interface PreparedRun {
   plan: ExecutionPlan;
 }
 
+export type WorkflowExecutor = (request: PreparedRun) => ReturnType<typeof executeWorkflow>;
+
 export async function executeWorkflow(
   { runId, message, plan }: PreparedRun,
   handlers: readonly HandlerRegistration[],

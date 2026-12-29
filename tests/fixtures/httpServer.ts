@@ -2,18 +2,19 @@ import { once } from 'node:events';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll } from 'vitest';
 import { createApp } from '../../src/app.js';
+import type { WorkflowExecutor } from '../../src/runtime/executeWorkflow.js';
 
 // Shares the same HTTP server lifecycle for validation and execution tests.
 export function useValidationEndpoint() {
   return useEndpoint('/internal/v1/validate');
 }
 
-export function useExecuteEndpoint(token?: string) {
-  return useEndpoint('/internal/v1/execute', token);
+export function useExecuteEndpoint(token?: string, execute?: WorkflowExecutor) {
+  return useEndpoint('/internal/v1/execute', token, execute);
 }
 
-function useEndpoint(path: string, token?: string) {
-  const server = createApp(token).listen(0, '127.0.0.1');
+function useEndpoint(path: string, token?: string, execute?: WorkflowExecutor) {
+  const server = createApp(token, execute).listen(0, '127.0.0.1');
   beforeAll(async () => {
     if (!server.listening) await once(server, 'listening');
   });
