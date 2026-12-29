@@ -105,6 +105,20 @@ code and null output. Invalid settings discovered before execution return
 To disable execution, unset `RUNTIME_FAKE_MODEL` and restart. The fake model
 is never enabled outside `NODE_ENV=development`.
 
+## Chat provider adapters
+
+Implement `ChatProviderAdapter` from `src/gateway/contracts.ts` and pass the
+adapter to `new ProviderRegistry(adapters)` at composition time. IDs are
+case-sensitive. Duplicate IDs, empty IDs and surrounding whitespace are rejected.
+`require(id)` fails for unknown providers without selecting a fallback.
+
+The adapter receives a provider-specific model name and a separate credential
+for each invocation. Keep adapters stateless across calls and never store or
+log credentials. The registry does not resolve workflow model references,
+authorize tenants or load credentials. HTTP execution still uses the explicitly
+enabled development model. See `tests/providerRegistry.test.ts` for a workflow
+run with two fake providers.
+
 ## Setup
 
 Use Node.js 24.x (see `.nvmrc`) and npm. Node.js 22.23.x is also supported.
