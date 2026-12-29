@@ -1,3 +1,4 @@
+import type { ModelCatalog } from '../gateway/modelCatalog.js';
 import { compileWorkflow } from '../compiler/compileWorkflow.js';
 import type { ExecutionPlan } from '../compiler/executionPlan.js';
 import type { HandlerRegistration } from './contracts.js';
@@ -8,7 +9,10 @@ interface PreparedRun {
   plan: ExecutionPlan;
 }
 
-export type WorkflowExecutor = (request: PreparedRun) => ReturnType<typeof executeWorkflow>;
+export type WorkflowExecutor = (
+  request: PreparedRun,
+  catalog: ModelCatalog,
+) => ReturnType<typeof executeWorkflow>;
 
 export async function executeWorkflow(
   { runId, message, plan }: PreparedRun,

@@ -20,6 +20,7 @@ export interface ValidationIssue {
     | 'UNSUPPORTED_BINDING_TYPE'
     | 'FORBIDDEN_CONFIG_KEY'
     | 'UNKNOWN_MODEL'
+    | 'UNSUPPORTED_MODEL_OPTION'
     | 'UNKNOWN_VARIABLE'
     | 'INVALID_TEMPLATE';
   node_id?: string;

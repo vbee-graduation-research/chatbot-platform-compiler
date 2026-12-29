@@ -1,3 +1,4 @@
+import { defaultModelCatalog } from '../validation/allowedModels.js';
 import { Router, json, type ErrorRequestHandler } from 'express';
 import { prepareExecuteRequest, validateWorkflow } from '../service/internalService.js';
 import type { WorkflowExecutor } from '../runtime/executeWorkflow.js';
@@ -5,11 +6,15 @@ import { UnsupportedNodeConfig } from '../runtime/contracts.js';
 
 const failureStatus = { MESSAGE_TOO_LONG: 422, MODEL_TIMEOUT: 504, STEP_FAILED: 502 };
 
-export function internalRoutes(token?: string, execute?: WorkflowExecutor) {
+export function internalRoutes(
+  token?: string,
+  execute?: WorkflowExecutor,
+  catalog = defaultModelCatalog,
+) {
   const router = Router();
   router.use(json());
   router.post('/validate', (req, res) => {
-    const result = validateWorkflow(req.body);
+    const result = validateWorkflow(req.body, catalog);
     res.status(result.valid ? 200 : 422).json(result);
   });
   router.post('/execute', async (req, res) => {
@@ -21,7 +26,7 @@ export function internalRoutes(token?: string, execute?: WorkflowExecutor) {
       res.status(401).json({ error: 'UNAUTHORIZED' });
       return;
     }
-    const result = prepareExecuteRequest(req.body);
+    const result = prepareExecuteRequest(req.body, catalog);
     if (!result.valid) {
       res.status(422).json({ error: result.error, errors: result.errors });
       return;
@@ -32,7 +37,7 @@ export function internalRoutes(token?: string, execute?: WorkflowExecutor) {
       return;
     }
 
-    const response = await execute(result);
+    const response = await execute(result, catalog);
     res
       .status(response.status === 'succeeded' ? 200 : failureStatus[response.error])
       .json(response);

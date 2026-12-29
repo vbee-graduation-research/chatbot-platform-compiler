@@ -1,3 +1,4 @@
+import type { ModelCatalog } from '../../src/gateway/modelCatalog.js';
 import { once } from 'node:events';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll } from 'vitest';
@@ -5,16 +6,25 @@ import { createApp } from '../../src/app.js';
 import type { WorkflowExecutor } from '../../src/runtime/executeWorkflow.js';
 
 // Shares the same HTTP server lifecycle for validation and execution tests.
-export function useValidationEndpoint() {
-  return useEndpoint('/internal/v1/validate');
+export function useValidationEndpoint(catalog?: ModelCatalog) {
+  return useEndpoint('/internal/v1/validate', undefined, undefined, catalog);
 }
 
-export function useExecuteEndpoint(token?: string, execute?: WorkflowExecutor) {
-  return useEndpoint('/internal/v1/execute', token, execute);
+export function useExecuteEndpoint(
+  token?: string,
+  execute?: WorkflowExecutor,
+  catalog?: ModelCatalog,
+) {
+  return useEndpoint('/internal/v1/execute', token, execute, catalog);
 }
 
-function useEndpoint(path: string, token?: string, execute?: WorkflowExecutor) {
-  const server = createApp(token, execute).listen(0, '127.0.0.1');
+function useEndpoint(
+  path: string,
+  token?: string,
+  execute?: WorkflowExecutor,
+  catalog?: ModelCatalog,
+) {
+  const server = createApp(token, execute, catalog).listen(0, '127.0.0.1');
   beforeAll(async () => {
     if (!server.listening) await once(server, 'listening');
   });

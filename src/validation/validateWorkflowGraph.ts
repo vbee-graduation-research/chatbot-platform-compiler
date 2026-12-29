@@ -1,3 +1,4 @@
+import type { ModelCatalog } from '../gateway/modelCatalog.js';
 import { workflowSchema, type WorkflowGraph } from '../schemas/workflowSchema.js';
 import { validateNodeConfigs } from './validateNodeConfigs.js';
 import { validateNodes } from './validateNodes.js';
@@ -8,13 +9,14 @@ import { validateVariables } from './validateVariables.js';
 import { validateConfigPolicy } from './validateConfigPolicy.js';
 import { invalidResult, type ValidationResult } from './validationResult.js';
 
-export function validateWorkflowGraph(input: unknown): ValidationResult {
-  const result = checkWorkflowGraph(input);
+export function validateWorkflowGraph(input: unknown, catalog?: ModelCatalog): ValidationResult {
+  const result = checkWorkflowGraph(input, catalog);
   return result.valid ? { valid: true, errors: [] } : result;
 }
 
 export function checkWorkflowGraph(
   input: unknown,
+  catalog?: ModelCatalog,
 ): { valid: true; graph: WorkflowGraph } | Extract<ValidationResult, { valid: false }> {
   const parsed = workflowSchema.safeParse(input);
   if (!parsed.success) {
@@ -41,7 +43,7 @@ export function checkWorkflowGraph(
   // Report every content error at once so the user can fix them in one pass.
   const contentIssues = [
     ...validateBindings(parsed.data),
-    ...validateModels(parsed.data),
+    ...validateModels(parsed.data, catalog),
     ...validateVariables(parsed.data),
   ];
   if (contentIssues.length > 0) return invalidResult(contentIssues);

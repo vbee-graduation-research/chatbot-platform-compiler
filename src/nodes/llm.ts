@@ -1,25 +1,14 @@
 import contract from '../contracts/llm-node.json' with { type: 'json' };
 import type { ChatModel, HandlerRegistration } from '../runtime/contracts.js';
 import { renderTemplate } from '../template.js';
-
-const defaults = contract.configSchema.properties.advanced.default;
+import { effectiveModelOptions } from './modelOptions.js';
 
 export function createLlm(model: ChatModel): HandlerRegistration {
   return {
     type: contract.type,
     version: contract.version,
     prepare(config) {
-      // Ajv has validated each supplied control. Merge by control, preserving explicit false and zero.
-      const { temperature, topP, maxOutputTokens, responseFormat } = {
-        ...defaults,
-        ...(config.advanced as Partial<typeof defaults>),
-      };
-      const options = {
-        ...(temperature.enabled && { temperature: temperature.value }),
-        ...(topP.enabled && { topP: topP.value }),
-        ...(maxOutputTokens.enabled && { maxOutputTokens: maxOutputTokens.value }),
-        ...(responseFormat.enabled && { responseFormat: responseFormat.format }),
-      };
+      const options = effectiveModelOptions(config);
 
       return async ({ inputs, variables }) => {
         const prompt = renderTemplate(String(config.promptTemplate), {
