@@ -1,3 +1,4 @@
+import { buildExecutionPlan } from '../compiler/executionPlan.js';
 import type { WorkflowGraph } from '../schemas/workflowSchema.js';
 import { singleTurnStage, singleTurnTypes } from '../validation/singleTurnPolicy.js';
 
@@ -82,5 +83,5 @@ export function prepareWorkflowGraph(graph: WorkflowGraph) {
   const steps = [...graph.nodes].sort(
     (left, right) => stages.get(left.id)!.order - stages.get(right.id)!.order,
   );
-  return { valid: true as const, steps };
+  return { valid: true as const, steps, plan: buildExecutionPlan(graph, steps) };
 }
