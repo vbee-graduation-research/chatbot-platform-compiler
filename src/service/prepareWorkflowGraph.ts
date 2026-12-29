@@ -1,13 +1,5 @@
 import type { WorkflowGraph } from '../schemas/workflowSchema.js';
-
-const stages: Record<
-  WorkflowGraph['nodes'][number]['type'],
-  { order: number; inputs: readonly string[]; output?: string }
-> = {
-  chat_input: { order: 0, inputs: [], output: 'message' },
-  'ai.llm': { order: 1, inputs: ['prompt', 'context'], output: 'text' },
-  chat_output: { order: 2, inputs: ['response'], output: undefined },
-};
+import { singleTurnStage, singleTurnTypes } from '../validation/singleTurnPolicy.js';
 
 type PreparationIssue = {
   code:
@@ -20,13 +12,13 @@ type PreparationIssue = {
 
 // C03 guarantees unique IDs and exactly one of each node type before preparation.
 export function prepareWorkflowGraph(graph: WorkflowGraph) {
-  const nodes = new Map(graph.nodes.map((node) => [node.id, node]));
+  const stages = new Map(graph.nodes.map((node) => [node.id, singleTurnStage(node.type)]));
   const linkedStages = new Set<number>();
   const errors: PreparationIssue[] = [];
 
   const addDependency = (from: string, to: string) => {
-    const source = stages[nodes.get(from)!.type].order;
-    const target = stages[nodes.get(to)!.type].order;
+    const source = stages.get(from)!.order;
+    const target = stages.get(to)!.order;
     if (source >= target) return false;
     if (target === source + 1) linkedStages.add(source);
     return true;
@@ -45,7 +37,7 @@ export function prepareWorkflowGraph(graph: WorkflowGraph) {
   graph.nodes.forEach((node, index) => {
     for (const [input, binding] of Object.entries(node.inputBindings)) {
       const path = `/nodes/${index}/inputBindings/${input.replaceAll('~', '~0').replaceAll('/', '~1')}`;
-      if (!stages[node.type].inputs.includes(input)) {
+      if (!stages.get(node.id)!.inputs.includes(input)) {
         errors.push({
           code: 'UNSUPPORTED_EXECUTION_BINDING',
           path,
@@ -53,15 +45,14 @@ export function prepareWorkflowGraph(graph: WorkflowGraph) {
           message: 'This input port is unavailable for a single chat turn.',
         });
       } else if (binding.kind === 'node') {
-        const source = nodes.get(binding.nodeId)!;
-        if (stages[source.type].output !== binding.path) {
+        if (stages.get(binding.nodeId)!.output !== binding.path) {
           errors.push({
             code: 'UNSUPPORTED_EXECUTION_BINDING',
             path: path + '/path',
             node_id: node.id,
             message: 'Only chat input message and model text are available from node bindings.',
           });
-        } else if (!addDependency(source.id, node.id)) {
+        } else if (!addDependency(binding.nodeId, node.id)) {
           errors.push({
             code: 'INVALID_EXECUTION_ORDER',
             path: path + '/nodeId',
@@ -74,7 +65,7 @@ export function prepareWorkflowGraph(graph: WorkflowGraph) {
   });
 
   if (errors.length) return { valid: false as const, errors };
-  if (linkedStages.size !== 2) {
+  if (linkedStages.size !== singleTurnTypes.length - 1) {
     return {
       valid: false as const,
       errors: [
@@ -89,7 +80,7 @@ export function prepareWorkflowGraph(graph: WorkflowGraph) {
   }
 
   const steps = [...graph.nodes].sort(
-    (left, right) => stages[left.type].order - stages[right.type].order,
+    (left, right) => stages.get(left.id)!.order - stages.get(right.id)!.order,
   );
   return { valid: true as const, steps };
 }
