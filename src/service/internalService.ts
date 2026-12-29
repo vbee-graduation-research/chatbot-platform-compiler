@@ -1,3 +1,4 @@
+import type { ModelCatalog } from '../gateway/modelCatalog.js';
 import { z } from 'zod';
 import { checkWorkflowGraph, validateWorkflowGraph } from '../validation/validateWorkflowGraph.js';
 import type { ValidationResult } from '../validation/validationResult.js';
@@ -5,7 +6,7 @@ import { prepareWorkflowGraph } from './prepareWorkflowGraph.js';
 
 const validationRequestSchema = z.strictObject({ graph: z.json() });
 
-export function validateWorkflow(input: unknown): ValidationResult {
+export function validateWorkflow(input: unknown, catalog?: ModelCatalog): ValidationResult {
   const request = validationRequestSchema.safeParse(input);
   if (!request.success) {
     return {
@@ -20,7 +21,7 @@ export function validateWorkflow(input: unknown): ValidationResult {
     };
   }
 
-  return validateWorkflowGraph(request.data.graph);
+  return validateWorkflowGraph(request.data.graph, catalog);
 }
 
 const executeRequestSchema = z.strictObject({
@@ -29,7 +30,7 @@ const executeRequestSchema = z.strictObject({
   message: z.string().refine((message) => /\S/u.test(message), 'Must contain non-whitespace text.'),
 });
 
-export function prepareExecuteRequest(input: unknown) {
+export function prepareExecuteRequest(input: unknown, catalog?: ModelCatalog) {
   const request = executeRequestSchema.safeParse(input);
   if (!request.success) {
     return {
@@ -45,7 +46,7 @@ export function prepareExecuteRequest(input: unknown) {
     };
   }
 
-  const graph = checkWorkflowGraph(request.data.config.graph);
+  const graph = checkWorkflowGraph(request.data.config.graph, catalog);
   if (!graph.valid) return { ...graph, error: 'INVALID_WORKFLOW' };
   const preparation = prepareWorkflowGraph(graph.graph);
   if (!preparation.valid) return { ...preparation, error: 'INVALID_WORKFLOW' };

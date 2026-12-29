@@ -1,5 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import type { ChatProviderAdapter, ProviderRequest } from '../src/gateway/contracts.js';
+import { ModelCatalog } from '../src/gateway/modelCatalog.js';
+import { resolveModel } from '../src/gateway/modelResolver.js';
 import { ProviderRegistry } from '../src/gateway/providerRegistry.js';
 import { singleTurnHandlers } from '../src/nodes/singleTurnHandlers.js';
 import { executeWorkflow } from '../src/runtime/executeWorkflow.js';
@@ -81,15 +83,23 @@ it('runs one prepared workflow with two independently registered providers', asy
   const adapters = [makeAdapter('alpha'), makeAdapter('beta')];
   const providers = new ProviderRegistry(adapters);
 
-  // Stand in for server-side model resolution until the model catalog is introduced.
+  // The server may bind the same workflow reference differently in two catalogs.
   const results = await Promise.all(
     adapters.map(({ id }) => {
-      const provider = providers.require(id);
+      const catalog = new ModelCatalog([
+        {
+          modelRef: 'gpt-4o-mini',
+          provider: id,
+          model: id + '-model',
+          capabilities: ['temperature'],
+        },
+      ]);
       return executeWorkflow(
         prepared,
-        singleTurnHandlers(({ modelRef: _ref, ...input }) =>
-          provider.invoke({ ...input, model: id + '-model' }, { kind: 'none' }),
-        ),
+        singleTurnHandlers(async (input) => {
+          const { adapter, request } = resolveModel(catalog, providers, input);
+          return adapter.invoke(request, { kind: 'none' });
+        }),
       );
     }),
   );
