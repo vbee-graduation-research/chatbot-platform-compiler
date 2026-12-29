@@ -1,0 +1,38 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`emits stable source and one-based node locations without running handlers 1`] = `
+"import { compileWorkflow, invokeWorkflowGraph } from '../src/runtime/workflowGraph.js';
+import type { HandlerRegistration } from '../src/runtime/contracts.js';
+
+export function createWorkflow(handlers: readonly HandlerRegistration[]) {
+  const graph = compileWorkflow({
+    sourceSchemaVersion: 1,
+    steps: [
+      {"executionId":"node_0","sourceId":"1","sourcePath":"/nodes/0","type":"chat_input","version":1,"config":{"messageField":"message"},"bindings":{}},
+      {"executionId":"node_1","sourceId":"2","sourcePath":"/nodes/1","type":"ai.llm","version":1,"config":{"stepName":"Answer","modelRef":"gpt-4o-mini","promptTemplate":"{{input.message}}","instruction":"Answer briefly."},"bindings":{"prompt":{"kind":"node","executionId":"node_0","outputPort":"message"}}},
+      {"executionId":"node_2","sourceId":"3","sourcePath":"/nodes/2","type":"chat_output","version":1,"config":{"responseMapping":"{{llm.answer}}"},"bindings":{"response":{"kind":"node","executionId":"node_1","outputPort":"text"}}},
+    ],
+    sourceEdges: [{"id":"e1","path":"/edges/0"},{"id":"e2","path":"/edges/1"}],
+  }, handlers);
+  return (runId: string, message: string) => invokeWorkflowGraph(graph, runId, message);
+}
+"
+`;
+
+exports[`emits stable source and one-based node locations without running handlers 2`] = `
+"import { compileWorkflow, invokeWorkflowGraph } from '../src/runtime/workflowGraph.js';
+import type { HandlerRegistration } from '../src/runtime/contracts.js';
+
+export function createWorkflow(handlers: readonly HandlerRegistration[]) {
+  const graph = compileWorkflow({
+    sourceSchemaVersion: 1,
+    steps: [
+      {"executionId":"node_0","sourceId":"1","sourcePath":"/nodes/0","type":"echo","version":2,"config":{},"bindings":{}},
+      {"executionId":"node_1","sourceId":"2","sourcePath":"/nodes/1","type":"echo","version":2,"config":{},"bindings":{"prompt":{"kind":"node","executionId":"node_0","outputPort":"message"}}},
+    ],
+    sourceEdges: [],
+  }, handlers);
+  return (runId: string, message: string) => invokeWorkflowGraph(graph, runId, message);
+}
+"
+`;
