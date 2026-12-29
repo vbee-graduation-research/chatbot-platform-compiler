@@ -4,8 +4,9 @@ Internal compiler/runtime service using Express 5, TypeScript and ES modules.
 
 ## Current increment
 
-C05 runs single-turn workflows over HTTP with an explicitly enabled local
-LangChain echo model. The default server only validates and prepares workflows.
+C06 supports an opt-in OpenAI Chat Completions adapter for a dedicated
+single-tenant runtime. Local echo remains available in development. With both
+modes disabled the server validates and prepares workflows only.
 
 ## Execute a workflow
 
@@ -100,10 +101,42 @@ Each step reports `node_id`, `type`, `status`, `error`, `usage` and `duration_ms
 Missing usage is null. A failed run returns the partial trace, a safe error
 code and null output. Invalid settings discovered before execution return
 `INVALID_WORKFLOW` with a graph-relative path. Timeout handling maps a reported
-`TimeoutError` to 504. Provider deadlines belong to the future provider adapter.
+`TimeoutError` to 504. The OpenAI adapter enforces a per-call deadline.
 
 To disable execution, unset `RUNTIME_FAKE_MODEL` and restart. The fake model
 is never enabled outside `NODE_ENV=development`.
+
+## OpenAI single-tenant mode
+
+Use a dedicated instance with a private `RUNTIME_INTERNAL_TOKEN`. Supply
+`OPENAI_API_KEY` through the runtime environment or an untracked local .env.
+Keep it out of workflow JSON, Postman and shell history. Enable this mode only
+when all authorized requests belong to one tenant. Both modes enabled at once
+cause startup to fail.
+
+```powershell
+$env:RUNTIME_FAKE_MODEL = 'false'
+$env:RUNTIME_OPENAI_SINGLE_TENANT = 'true'
+$env:OPENAI_TIMEOUT_MS = '30000'
+npm.cmd run dev
+```
+
+The gateway reads the key after authorization for each invocation. The
+`default` alias selects `gpt-4o-mini`. Other enabled references use their
+matching model names. The adapter uses a fixed OpenAI endpoint and no retries.
+It passes system and user strings as template values, maps enabled controls
+to `temperature`, `top_p` and `max_tokens`, and requests `json_object` in JSON
+mode. Include an instruction to return a JSON object when using that mode.
+Incomplete responses and invalid JSON objects fail the LLM step. A missing
+credential fails closed with 502. Disable `RUNTIME_OPENAI_SINGLE_TENANT` and
+restart to roll back.
+
+- `npm.cmd test -- tests/openAiChat.test.ts` runs the HTTP suite on loopback
+  with synthetic credentials, without an external API call.
+- `npm.cmd run test:openai:live` explicitly starts a temporary loopback instance
+  in OpenAI mode and sends one potentially billable request for 17+25.
+  It expects exactly `42` with three trace entries. Missing credentials report
+  BLOCKED (exit 2). This command is outside the regular test and CI suites.
 
 ## Chat provider adapters
 
@@ -115,8 +148,7 @@ case-sensitive. Duplicate IDs, empty IDs and surrounding whitespace are rejected
 The adapter receives a provider-specific model name and a separate credential
 for each invocation. Keep adapters stateless across calls and never store or
 log credentials. The registry does not resolve workflow model references,
-authorize tenants or load credentials. HTTP execution still uses the explicitly
-enabled development model. See `tests/providerRegistry.test.ts` for a workflow
+authorize tenants or load credentials. HTTP execution uses the explicitly selected adapter. See `tests/providerRegistry.test.ts` for a workflow
 run with two fake providers.
 
 ## Model catalog
