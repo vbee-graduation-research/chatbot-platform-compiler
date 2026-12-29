@@ -1,5 +1,6 @@
 import { FakeChatModel } from '@langchain/core/utils/testing';
-import { resolveModel } from '../gateway/modelResolver.js';
+import { randomUUID } from 'node:crypto';
+import { createGateway } from '../gateway/createGateway.js';
 import { ProviderRegistry } from '../gateway/providerRegistry.js';
 import { singleTurnHandlers } from '../nodes/singleTurnHandlers.js';
 import { executeWorkflow, type WorkflowExecutor } from './executeWorkflow.js';
@@ -14,10 +15,19 @@ export function createDevelopmentExecutor(): WorkflowExecutor {
     },
   ]);
   return (run, catalog) => {
-    const handlers = singleTurnHandlers(async (input) => {
-      const { adapter, request } = resolveModel(catalog, providers, input);
-      return adapter.invoke(request, { kind: 'none' });
-    });
-    return executeWorkflow(run, handlers);
+    // A fixed local identity for the opt-in echo model only. Never trust client run IDs as identity.
+    const model = createGateway(
+      { tenantId: 'development', userId: 'local', internalRunId: randomUUID() },
+      {
+        catalog,
+        providers,
+        authorize: async (access) =>
+          access.provider === 'development' && access.model === 'echo'
+            ? { ...access, kind: 'none' }
+            : null,
+        readCurrent: async () => null,
+      },
+    );
+    return executeWorkflow(run, singleTurnHandlers(model));
   };
 }

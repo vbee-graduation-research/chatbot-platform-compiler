@@ -1,3 +1,4 @@
+import { publicUsage } from '../runtime/publicUsage.js';
 import contract from '../contracts/llm-node.json' with { type: 'json' };
 import type { ChatModel, HandlerRegistration } from '../runtime/contracts.js';
 import { renderTemplate } from '../template.js';
@@ -30,11 +31,7 @@ export function createLlm(model: ChatModel): HandlerRegistration {
         return {
           ports: { text },
           variables: { 'llm.answer': text },
-          usage: usage && {
-            inputTokens: usage.inputTokens,
-            outputTokens: usage.outputTokens,
-            totalTokens: usage.totalTokens,
-          },
+          usage: publicUsage(usage),
         };
       };
     },
