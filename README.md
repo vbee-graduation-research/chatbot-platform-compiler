@@ -138,6 +138,40 @@ restart to roll back.
   It expects exactly `42` with three trace entries. Missing credentials report
   BLOCKED (exit 2). This command is outside the regular test and CI suites.
 
+## Emit a TypeScript workflow
+
+From the repository root, pass a validated v1 graph JSON file (the graph
+itself, without the HTTP envelope). The CLI validates and prepares it using
+the default catalog. It writes `dist/workflow.ts` and `dist/workflow.map.json`,
+replacing those two files on subsequent successful exports.
+
+```powershell
+npm.cmd run emit:workflow -- docs/workflow.example.json
+node --import tsx --input-type=module -e "import { createWorkflow } from './dist/workflow.ts'; import { singleTurnHandlers } from './src/nodes/singleTurnHandlers.ts'; const run = createWorkflow(singleTurnHandlers(async ({ prompt }) => ({ text: prompt }))); console.log(await run('demo', 'Xin chào'));"
+```
+
+The example runs locally with an injected echo function. Its output message
+is `Bot: Xin chào`. No API key or network call is required. The exported module
+imports the repository runtime by a fixed relative path. Keep it one directory
+below the repository root. It is not a standalone package.
+
+For programmatic use, `emitTypeScript(plan, handlers)` accepts prepared IR
+and trusted registrations. It checks handler versions and settings without
+calling the model. The returned map links one-based source lines to execution
+IDs, original node IDs and JSON pointers. Source edges retain their original
+locations for diagnostics. This is a workflow map, not a JavaScript debugger map.
+
+The generated `createWorkflow(handlers)` factory compiles the graph and returns
+a function accepting a run ID and message. Supply fresh handlers for each
+verified gateway context. Never share a tenant-bound factory result across
+tenants. Runtime credentials, run inputs and handler implementations are
+supplied separately. Treat source and maps as sensitive because static prompts
+and literal bindings are embedded. Never put secrets in those strings.
+
+`npm.cmd test -- tests/typescriptEmitter.test.ts` type-checks generated modules
+with tsc and runs the resulting JavaScript. HTTP execution continues to use
+the in-memory backend without any disk writes or tsc invocation.
+
 ## Chat provider adapters
 
 Implement `ChatProviderAdapter` from `src/gateway/contracts.ts` and pass the
