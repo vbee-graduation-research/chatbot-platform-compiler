@@ -4,8 +4,8 @@ Internal compiler/runtime service using Express 5, TypeScript and ES modules.
 
 ## Current increment
 
-Health and workflow validation are implemented. C04 validates and prepares the
-graph for one execute request.
+C05 runs single-turn workflows over HTTP with an explicitly enabled local
+LangChain echo model. The default server only validates and prepares workflows.
 
 ## Execute a workflow
 
@@ -23,13 +23,16 @@ Set `RUNTIME_INTERNAL_TOKEN` on the compiler and send the matching
 `Authorization: Bearer <token>` header. Use the example on a loopback instance
 to verify the responses below.
 
-| Status | Meaning                                              |
-| ------ | ---------------------------------------------------- |
-| 400    | The body is malformed JSON                           |
-| 401    | The bearer token is missing or incorrect             |
-| 422    | The request envelope or graph is invalid             |
-| 501    | The graph is prepared and execution is still pending |
-| 503    | The compiler has no token configured                 |
+| Status | Meaning                                                      |
+| ------ | ------------------------------------------------------------ |
+| 200    | Execution succeeded                                          |
+| 400    | The body is malformed JSON                                   |
+| 401    | The bearer token is missing or incorrect                     |
+| 422    | Invalid request, graph, execution settings or message length |
+| 501    | Valid graph, no executor configured                          |
+| 502    | Step failed, including upstream errors                       |
+| 504    | Model reported a timeout                                     |
+| 503    | The compiler has no token configured                         |
 
 The example above uses an empty graph and returns 422. Supply a valid C03 graph
 to exercise preparation. The compiler combines edges and node bindings to
@@ -38,14 +41,14 @@ the order in which nodes are listed. Execute accepts prompt, context and
 response bindings. Node references can use the chat input message or model
 text from an earlier stage. The graph is prepared without calling a model.
 
-A subsequent HTTP increment will return `run_id`, `status: "succeeded"`,
+Successful runs return `run_id`, `status: "succeeded"`,
 `output`, `error: null` and `trace` on success. The initial output is
 `{ message, role, format }`.
 
 ## Single-turn handlers
 
 The internal runtime prepares handlers for a validated execution plan. Only the
-LLM receives the injected chat model. HTTP execution is still pending.
+LLM receives the injected chat model.
 
 - Input preserves the original text. The message field must be `message`, the
   accepted content types must include text, and `maxLength` counts Unicode
@@ -75,7 +78,32 @@ contains `run_id`, `status`, `output`, `error` and `trace`.
 
 Run `npm.cmd test -- tests/langGraphExecution.test.ts` to exercise the graph
 with a LangChain fake chat model. No provider credentials are required.
-The HTTP endpoint still returns 501 after successful preparation.
+
+### Try the local HTTP runtime
+
+After setup, set a private local token in .env and start the server:
+
+```powershell
+$env:NODE_ENV = 'development'
+$env:RUNTIME_FAKE_MODEL = 'true'
+npm.cmd run dev
+```
+
+Import [the Postman collection](docs/execute.postman_collection.json), set
+`runtimeToken` locally to your matching token and run both requests. The fake
+model echoes the rendered user prompt. It does not answer questions or send
+requests to a provider. The first request returns 200 and three trace entries.
+The second returns 422 before model execution. Run
+`npm.cmd test -- tests/executeWorkflow.test.ts` for concurrent HTTP checks.
+
+Each step reports `node_id`, `type`, `status`, `error`, `usage` and `duration_ms`.
+Missing usage is null. A failed run returns the partial trace, a safe error
+code and null output. Invalid settings discovered before execution return
+`INVALID_WORKFLOW` with a graph-relative path. Timeout handling maps a reported
+`TimeoutError` to 504. Provider deadlines belong to the future provider adapter.
+
+To disable execution, unset `RUNTIME_FAKE_MODEL` and restart. The fake model
+is never enabled outside `NODE_ENV=development`.
 
 ## Setup
 

@@ -26,11 +26,23 @@ export type NodeHandler = (input: {
   variables: Values;
 }) => StepResult | Promise<StepResult>;
 
+type StepLocation = Pick<ExecutionStep, 'sourceId' | 'sourcePath'>;
+
 export interface HandlerRegistration {
   type: string;
   version: number;
-  prepare: (config: ExecutionStep['config']) => NodeHandler;
+  prepare: (config: ExecutionStep['config'], step: StepLocation) => NodeHandler;
 }
+
+export class UnsupportedNodeConfig extends Error {
+  readonly step: StepLocation;
+  constructor({ sourceId, sourcePath }: StepLocation, message: string) {
+    super(message);
+    this.step = { sourceId, sourcePath };
+  }
+}
+
+export class MessageTooLong extends Error {}
 
 type Trace = {
   node_id: string;
@@ -38,7 +50,7 @@ type Trace = {
   duration_ms: number;
 } & (
   | { status: 'succeeded'; error: null; usage: Usage | null }
-  | { status: 'failed'; error: 'STEP_FAILED'; usage: null }
+  | { status: 'failed'; error: 'STEP_FAILED' | 'MESSAGE_TOO_LONG' | 'MODEL_TIMEOUT'; usage: null }
 );
 
 export interface RunState {

@@ -7,7 +7,7 @@ const execute = useExecuteEndpoint(token);
 const unconfigured = useExecuteEndpoint();
 const authorization = 'Bearer ' + token;
 
-it('keeps execution unimplemented after a valid request is prepared', async () => {
+it('returns 501 for a prepared request when no executor is configured', async () => {
   expect(await execute(createExecuteRequest(), authorization)).toEqual({
     status: 501,
     body: { error: 'EXECUTION_NOT_IMPLEMENTED' },

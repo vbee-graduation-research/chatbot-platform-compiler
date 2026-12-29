@@ -1,0 +1,88 @@
+{
+  "info": {
+    "name": "C05 - Local workflow execution",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001"
+    },
+    {
+      "key": "runtimeToken",
+      "value": ""
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{runtimeToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Echo a single turn",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/internal/v1/execute",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"run_id\": \"d9426964-8eea-4fa1-a1e1-123456789abc\",\n  \"config\": {\n    \"title\": \"Greeting\",\n    \"graph\": {\n      \"schema_version\": 1,\n      \"nodes\": [\n        {\n          \"id\": \"1\",\n          \"type\": \"chat_input\",\n          \"version\": 1,\n          \"config\": {\n            \"messageField\": \"message\"\n          },\n          \"inputBindings\": {}\n        },\n        {\n          \"id\": \"2\",\n          \"type\": \"ai.llm\",\n          \"version\": 1,\n          \"config\": {\n            \"stepName\": \"Answer\",\n            \"modelRef\": \"gpt-4o-mini\",\n            \"promptTemplate\": \"\\u007b\\u007binput.message}}\",\n            \"instruction\": \"Answer briefly.\"\n          },\n          \"inputBindings\": {\n            \"prompt\": {\n              \"kind\": \"node\",\n              \"nodeId\": \"1\",\n              \"path\": \"message\"\n            }\n          }\n        },\n        {\n          \"id\": \"3\",\n          \"type\": \"chat_output\",\n          \"version\": 1,\n          \"config\": {\n            \"responseMapping\": \"\\u007b\\u007bllm.answer}}\"\n          },\n          \"inputBindings\": {\n            \"response\": {\n              \"kind\": \"node\",\n              \"nodeId\": \"2\",\n              \"path\": \"text\"\n            }\n          }\n        }\n      ],\n      \"edges\": [\n        {\n          \"id\": \"e1\",\n          \"from\": \"1\",\n          \"to\": \"2\"\n        },\n        {\n          \"id\": \"e2\",\n          \"from\": \"2\",\n          \"to\": \"3\"\n        }\n      ]\n    }\n  },\n  \"message\": \"Xin chào\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test(\"Echo with three steps\", () => {",
+              "  pm.expect(result.run_id).to.eql(JSON.parse(pm.request.body.raw).run_id);",
+              "  pm.expect(result.output.message).to.eql(JSON.parse(pm.request.body.raw).message);",
+              "  pm.expect(result.trace).to.have.length(3);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject an invalid graph",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/internal/v1/execute",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"run_id\": \"d9426964-8eea-4fa1-a1e1-123456789abc\",\n  \"config\": {\n    \"title\": \"Invalid\",\n    \"graph\": {}\n  },\n  \"message\": \"Xin chào\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test(\"Status 422\", () => pm.response.to.have.status(422));"]
+          }
+        }
+      ]
+    }
+  ]
+}
