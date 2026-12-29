@@ -139,6 +139,30 @@ to enabled at 0.3. For models without temperature support, explicitly disable
 that control. Disabled controls are omitted, zero is preserved, and text mode
 does not require JSON support.
 
+## Per-run model gateway
+
+Create a gateway per run with `createGateway(context, dependencies)` and inject
+the returned `ChatModel` into `singleTurnHandlers`. The server supplies tenant,
+user and internal run IDs. The client's `run_id` is only a correlation ID.
+
+For each call, the gateway resolves the model and checks capabilities, then
+requests a chat grant for that identity, run, reference, provider and model.
+Missing or mismatched grants stop execution before any credential read.
+API key grants trigger a fresh lookup scoped by tenant, provider and credential
+reference. A missing or mismatched credential stops the call. Only an explicit
+`none` grant skips lookup. No grant or key is cached between invocations.
+
+Policy and credential ports are trusted server dependencies. Neither receives
+the prompt. Keep provider adapters trusted and stateless. The gateway filters
+response metadata, rejects text containing the exact key and sanitizes errors.
+These checks cannot sandbox a malicious adapter.
+
+The development server uses a fixed local identity and a fresh internal UUID
+for each run. Only its echo adapter receives a credential-free grant. Production
+tenant authentication and a real credential store are still pending. The
+internal bearer token alone does not establish a tenant. See
+`tests/gateway.test.ts` for overlapping tenants, rotation and revocation.
+
 ## Setup
 
 Use Node.js 24.x (see `.nvmrc`) and npm. Node.js 22.23.x is also supported.
