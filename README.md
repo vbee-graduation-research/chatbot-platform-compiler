@@ -119,6 +119,26 @@ authorize tenants or load credentials. HTTP execution still uses the explicitly
 enabled development model. See `tests/providerRegistry.test.ts` for a workflow
 run with two fake providers.
 
+## Model catalog
+
+Pass a server-owned `ModelCatalog` as the third argument to
+`createApp(token, executor, catalog)`. Both validation endpoints and the
+executor receive the same catalog. A custom catalog replaces the default.
+Each entry maps one exact `modelRef` to a provider ID, a provider model name
+and a list of supported controls. The alias `default` requires its own entry.
+No unknown reference falls back to another model.
+
+The default catalog maps the four existing references to the development echo
+adapter. This compatibility profile makes no assumptions about live providers.
+The resolver checks capabilities before returning the adapter and request.
+Authorization and credential lookup are separate concerns.
+
+Supported controls are `temperature`, `topP`, `maxOutputTokens` and `jsonMode`.
+Validation and execution use the same contract defaults. Temperature defaults
+to enabled at 0.3. For models without temperature support, explicitly disable
+that control. Disabled controls are omitted, zero is preserved, and text mode
+does not require JSON support.
+
 ## Setup
 
 Use Node.js 24.x (see `.nvmrc`) and npm. Node.js 22.23.x is also supported.
@@ -157,8 +177,9 @@ Each error has `code`, `message` and `path` (a JSON Pointer into the graph). Nod
 errors add `node_id` and `field`, for example `"node_id": "3"` and
 `"field": "responseMapping"`. Edge errors add `edge_id`.
 
-The LLM node's `modelRef` must be listed in `src/validation/allowedModels.ts`; any
-other value returns `UNKNOWN_MODEL`.
+Unknown model references return `UNKNOWN_MODEL`. Unsupported effective controls
+return `UNSUPPORTED_MODEL_OPTION` at the corresponding `config/advanced` path.
+Both errors return 422 before provider invocation.
 
 Templates may use these variables; anything else returns `UNKNOWN_VARIABLE`:
 
