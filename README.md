@@ -42,6 +42,29 @@ A subsequent runtime increment will return `run_id`, `status: "succeeded"`,
 `output`, `error: null` and `trace` on success. The initial output is
 `{ message, role, format }`.
 
+## Single-turn handlers
+
+The internal runtime prepares handlers for a validated execution plan. Only the
+LLM receives the injected chat model. HTTP execution is still pending.
+
+- Input preserves the original text. The message field must be `message`, the
+  accepted content types must include text, and `maxLength` counts Unicode
+  code points (default 10,000). No history or custom fields are loaded.
+- The LLM renders the user prompt once. `{{input}}` reads the resolved prompt
+  binding and `{{input.message}}` reads the original message. Nonempty context
+  precedes the rendered prompt with a blank line. The system instruction is
+  passed verbatim. Advanced options use the contract defaults per control.
+  Disabled overrides are omitted. JSON mode requires an object response.
+- Send resolves the required response binding, then uses `responseMapping` as
+  the final message, including an empty mapping. A literal response binding
+  never replaces `{{llm.answer}}`, which always reads the model text.
+  The default role is `assistant` and the default format is `markdown`.
+- Explicit requests for history, custom fields, streaming, fallback, citations
+  or metadata are unsupported. The runtime checks settings before model calls.
+  Execution failures stop subsequent handlers. Traces contain source node IDs,
+  type, status, elapsed milliseconds, a safe error code and token usage when
+  available. Raw provider errors are discarded.
+
 ## Setup
 
 Use Node.js 24.x (see `.nvmrc`) and npm. Node.js 22.23.x is also supported.

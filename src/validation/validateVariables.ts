@@ -1,3 +1,4 @@
+import { replaceVariables } from '../template.js';
 import type { WorkflowGraph } from '../schemas/workflowSchema.js';
 import type { ValidationIssue } from './validationResult.js';
 
@@ -11,8 +12,6 @@ const templates: Partial<Record<NodeType, { field: string; variables: string[] }
   chat_output: { field: 'responseMapping', variables: ['input.message', 'llm.answer'] },
 };
 
-const variablePattern = /\{\{([^{}]*)\}\}/g;
-
 export function validateVariables(graph: WorkflowGraph): ValidationIssue[] {
   return graph.nodes.flatMap((node, index) => {
     const template = templates[node.type];
@@ -22,7 +21,11 @@ export function validateVariables(graph: WorkflowGraph): ValidationIssue[] {
       node_id: node.id,
       path: '/nodes/' + index + '/config/' + template.field,
     };
-    const names = new Set(Array.from(text.matchAll(variablePattern), (match) => match[1].trim()));
+    const names = new Set<string>();
+    const remainder = replaceVariables(text, (name) => {
+      names.add(name);
+      return ' ';
+    });
     const available = template.variables.map(toPlaceholder).join(', ');
     const issues: ValidationIssue[] = [...names]
       .filter((name) => !template.variables.includes(name))
@@ -31,7 +34,7 @@ export function validateVariables(graph: WorkflowGraph): ValidationIssue[] {
         code: 'UNKNOWN_VARIABLE',
         message: 'Unknown variable ' + toPlaceholder(name) + '. Available: ' + available + '.',
       }));
-    if (!text.replace(variablePattern, ' ').includes('{{')) return issues;
+    if (!remainder.includes('{{')) return issues;
     return [
       ...issues,
       {
