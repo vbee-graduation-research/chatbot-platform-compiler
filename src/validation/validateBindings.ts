@@ -9,7 +9,7 @@ export function validateBindings(graph: WorkflowGraph): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   const nodes = new Map(graph.nodes.map((node) => [node.id, node]));
   graph.nodes.forEach((node, index) => {
-    const contract = nodeContracts.get(node.type + ':' + node.version)!;
+    const contract = nodeContracts.require(node.type, node.version);
     const base = '/nodes/' + index + '/inputBindings';
     const report = (code: ValidationIssue['code'], path: string, message: string) => {
       issues.push({ code, node_id: node.id, path, message });
@@ -67,7 +67,7 @@ export function validateBindings(graph: WorkflowGraph): ValidationIssue[] {
         );
         continue;
       }
-      const sourceContract = nodeContracts.get(source.type + ':' + source.version)!;
+      const sourceContract = nodeContracts.require(source.type, source.version);
       const output = sourceContract.outputs.find((port) => port.name === parts[0]);
       if (!output) {
         report(
