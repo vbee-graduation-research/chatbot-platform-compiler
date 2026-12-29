@@ -38,7 +38,7 @@ the order in which nodes are listed. Execute accepts prompt, context and
 response bindings. Node references can use the chat input message or model
 text from an earlier stage. The graph is prepared without calling a model.
 
-A subsequent runtime increment will return `run_id`, `status: "succeeded"`,
+A subsequent HTTP increment will return `run_id`, `status: "succeeded"`,
 `output`, `error: null` and `trace` on success. The initial output is
 `{ message, role, format }`.
 
@@ -64,6 +64,18 @@ LLM receives the injected chat model. HTTP execution is still pending.
   Execution failures stop subsequent handlers. Traces contain source node IDs,
   type, status, elapsed milliseconds, a safe error code and token usage when
   available. Raw provider errors are discarded.
+
+## LangGraph execution
+
+`executeWorkflow(preparedRun, handlers)` compiles a new LangGraph StateGraph
+and invokes it with fresh state for each run. The compiler follows the ordered
+execution plan. It uses internal execution IDs for scheduling and original
+node IDs for traces. A failed step routes directly to END. The returned result
+contains `run_id`, `status`, `output`, `error` and `trace`.
+
+Run `npm.cmd test -- tests/langGraphExecution.test.ts` to exercise the graph
+with a LangChain fake chat model. No provider credentials are required.
+The HTTP endpoint still returns 501 after successful preparation.
 
 ## Setup
 
